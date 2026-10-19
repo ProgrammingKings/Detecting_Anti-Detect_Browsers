@@ -1,0 +1,19 @@
+{
+  "name": "browser-detection-research-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/server.mjs",
+    "check": "node tools/validate.mjs",
+    "check:release": "node tools/validate.mjs --release",
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "collect": "node tools/collect.mjs",
+    "annotate": "node tools/annotate.mjs",
+    "report": "node tools/report.mjs",
+    "bundle": "node tools/bundle.mjs",
+    "bundle:assessment": "node tools/bundle.mjs --assessment"
+  }
+}

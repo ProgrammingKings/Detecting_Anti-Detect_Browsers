@@ -1,0 +1,41 @@
+case_id,os,browser_product,engine_version,profile_label,profile_settings,framework,framework_version,actual_mode,interaction,extensions,devtools,split,repeats_planned,status,result_file,notes
+C001,Windows,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C002,Windows,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C003,Windows,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C004,Windows,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C005,Windows,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C006,Windows,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C007,Windows,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C008,Windows,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C009,Windows,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C010,Windows,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C011,Windows,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C012,Windows,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C013,Windows,Chrome,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C014,Windows,Chrome,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C015,Windows,Edge,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C016,Windows,Edge,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C017,Windows,Brave,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C018,Windows,Brave,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C019,Windows,Firefox,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C020,Windows,Firefox,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C021,Linux,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C022,Linux,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C023,Linux,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
+C024,Linux,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C025,Linux,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C026,Linux,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C027,Linux,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C028,Linux,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C029,Linux,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C030,Linux,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C031,Linux,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C032,Linux,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C033,Linux,Chrome,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C034,Linux,Chrome,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C035,Linux,Edge,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C036,Linux,Edge,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C037,Linux,Brave,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C038,Linux,Brave,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C039,Linux,Firefox,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C040,Linux,Firefox,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
