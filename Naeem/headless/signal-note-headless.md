@@ -1,0 +1,47 @@
+# Candidate Signal: Window Frame Geometry & Permission Subsystem Desync
+
+- Signal ID / target: SIG-HEADLESS-01 / Independent Headless Mode
+- Author / date / code revision: Naeem / 2026-10-19 / rev-a
+- Source of idea and attribution: W3C CSS OM View Specification, Blink Headless Architecture (chromium.org)
+- Browser/engine versions actually investigated:
+  - Chromium 151.0.7922.34 (Playwright unified headless)
+  - Chrome Headless Shell 151.0.7922.34
+  - Google Chrome 155.0.8059.84 (macOS / Darwin 25.6.0)
+- Exact page operation used to trigger the behavior:
+  - Reading `window.outerWidth`, `window.outerHeight`, `window.innerWidth`, `window.innerHeight`.
+  - Checking `window.matchMedia('(display-mode: fullscreen)').matches` and `document.fullscreenElement`.
+  - Checking `Notification.permission` and querying `navigator.permissions.query({ name: 'notifications' })`.
+  - Checking Blink engine properties (`window.chrome`, `navigator.plugins`).
+- Observable response available to ordinary webpage JavaScript:
+  - In headed desktop browsers (Windows/Linux/macOS), the OS window frame (title bar, tabs, omnibox) enforces `outerHeight - innerHeight >= 40px` and `outerWidth - innerWidth >= 2px`.
+  - In headless mode without window chrome, `outerHeight === innerHeight` and `outerWidth === innerWidth` (`diffH === 0 && diffW === 0`) while `display-mode: fullscreen` is `false`.
+  - In headless Chromium, `Notification.permission === 'denied'` while `navigator.permissions.query({ name: 'notifications' })` reports `state === 'prompt'`.
+- Why that response is caused by this product:
+  - Headless engines do not render into an OS window manager window; their virtual window bounds are set directly to the viewport canvas without title bars, tab strips, or window borders.
+  - Headless Chromium stubs out desktop notification service daemons, leaving `Notification.permission` as `'denied'` while the mocked permissions query system resolves to default `'prompt'`.
+- Similar behavior on other products or ordinary applications:
+  - True OS fullscreen in headed browsers can have `outerHeight === innerHeight`, but sets `display-mode: fullscreen` or `document.fullscreenElement !== null`.
+  - Headed automation (Playwright headed) has an actual OS window and retains full window chrome (`diffH >= 80px`), cleanly returning `false`.
+- Data read; compliance with the agreed restrictions:
+  - Zero User-Agent / UserAgentData references.
+  - Zero GPU / Canvas / WebGL / AudioContext / DeviceMemory surfaces.
+  - Zero persistence (`localStorage`, `cookies`).
+  - Zero network or dynamic code execution.
+- Temporary changes and cleanup:
+  - Entirely stateless; reads existing read-only window and navigator properties.
+- Discovery runs / profiles:
+  - 3x Playwright Chromium Headless (151.0.7922.34) -> Detected (100%)
+  - 3x Playwright Headless Shell (151.0.7922.34) -> Detected (100%)
+  - 3x System Google Chrome Headless (155.0.8059.84) -> Detected (100%)
+- Held-out runs / profiles:
+  - 3x Playwright Chromium Headed Control -> Clean (0% FP)
+  - 3x System Google Chrome Headed Control -> Clean (0% FP)
+- False positives, misses, errors and unsupported cases:
+  - False positives observed: 0
+  - Misses observed: 0
+  - Execution errors: 0
+- Execution cost:
+  - Mean execution time: ~4.5 ms (well within the 3000 ms diagnostic ceiling).
+- Reproduction steps:
+  - Run `node Naeem/run_all_headless_benchmarks.mjs`.
+- Decision: implement into `detectors/headless.js`.
