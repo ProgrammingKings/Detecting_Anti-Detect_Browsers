@@ -21,8 +21,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-19T17:16:36.578Z",
-        "detector_set_id": "b7d2be17bd27fc87347fdb9c844ec143ee620bd2688a2a9682d7ffa308a40f2b",
+        "captured_at": "2026-10-19T18:19:41.860Z",
+        "detector_set_id": "d36ee3101db2ba2b007c878b5ae6f7191a175cbb84f194fe31b60def7081da18",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -42,7 +42,7 @@
           },
           {
             "file": "octo.js",
-            "sha256": "09ab109fcd07fdb7c8a737fbd20b347a6016ae9824d7bb2aa843b13a5d45eb83"
+            "sha256": "79d54f51f16c784543ff6d92d5cc85db3803c7ad3ca4e8795bfc26f4cf2a07d7"
           },
           {
             "file": "headless.js",
@@ -52,7 +52,7 @@
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 101.6,
+        "total_ms": 128.8,
         "results": {
           "ads_power": {
             "value": false,
@@ -63,13 +63,13 @@
           "dolphin_anty": {
             "value": false,
             "error": null,
-            "duration_ms": 0.1,
+            "duration_ms": 0,
             "placeholder": true
           },
           "gologin": {
             "value": false,
             "error": null,
-            "duration_ms": 0,
+            "duration_ms": 0.1,
             "placeholder": true
           },
           "multilogin": {
@@ -81,13 +81,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 5.3,
+            "duration_ms": 0.3,
             "placeholder": false
           },
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 8.7,
+            "duration_ms": 2,
             "placeholder": false
           }
         }
@@ -113,8 +113,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-19T17:16:37.851Z",
-        "detector_set_id": "b7d2be17bd27fc87347fdb9c844ec143ee620bd2688a2a9682d7ffa308a40f2b",
+        "captured_at": "2026-10-19T18:19:42.807Z",
+        "detector_set_id": "d36ee3101db2ba2b007c878b5ae6f7191a175cbb84f194fe31b60def7081da18",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -134,7 +134,7 @@
           },
           {
             "file": "octo.js",
-            "sha256": "09ab109fcd07fdb7c8a737fbd20b347a6016ae9824d7bb2aa843b13a5d45eb83"
+            "sha256": "79d54f51f16c784543ff6d92d5cc85db3803c7ad3ca4e8795bfc26f4cf2a07d7"
           },
           {
             "file": "headless.js",
@@ -144,12 +144,12 @@
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 94.6,
+        "total_ms": 98.4,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 0.2,
+            "duration_ms": 0.1,
             "placeholder": true
           },
           "dolphin_anty": {
@@ -173,13 +173,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 0.4,
+            "duration_ms": 0.3,
             "placeholder": false
           },
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 3.1,
+            "duration_ms": 0.4,
             "placeholder": false
           }
         }
@@ -205,8 +205,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-19T17:16:38.856Z",
-        "detector_set_id": "b7d2be17bd27fc87347fdb9c844ec143ee620bd2688a2a9682d7ffa308a40f2b",
+        "captured_at": "2026-10-19T18:19:43.686Z",
+        "detector_set_id": "d36ee3101db2ba2b007c878b5ae6f7191a175cbb84f194fe31b60def7081da18",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -226,7 +226,7 @@
           },
           {
             "file": "octo.js",
-            "sha256": "09ab109fcd07fdb7c8a737fbd20b347a6016ae9824d7bb2aa843b13a5d45eb83"
+            "sha256": "79d54f51f16c784543ff6d92d5cc85db3803c7ad3ca4e8795bfc26f4cf2a07d7"
           },
           {
             "file": "headless.js",
@@ -236,7 +236,7 @@
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 111.5,
+        "total_ms": 90.6,
         "results": {
           "ads_power": {
             "value": false,
@@ -247,7 +247,7 @@
           "dolphin_anty": {
             "value": false,
             "error": null,
-            "duration_ms": 0.1,
+            "duration_ms": 0,
             "placeholder": true
           },
           "gologin": {
@@ -259,19 +259,19 @@
           "multilogin": {
             "value": false,
             "error": null,
-            "duration_ms": 0,
+            "duration_ms": 0.1,
             "placeholder": true
           },
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 0.3,
+            "duration_ms": 0.2,
             "placeholder": false
           },
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 0.6,
+            "duration_ms": 0.9,
             "placeholder": false
           }
         }

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "captured_at": "2026-10-19T18:19:59.964Z",
+  "detector_set_id": "d36ee3101db2ba2b007c878b5ae6f7191a175cbb84f194fe31b60def7081da18",
+  "detector_files": [
+    {
+      "file": "ads_power.js",
+      "sha256": "c54eb154c104d0125464cec61503394afefdbf0e7a50a21c21581304c748a5b2"
+    },
+    {
+      "file": "dolphin_anty.js",
+      "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
+    },
+    {
+      "file": "gologin.js",
+      "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
+    },
+    {
+      "file": "multilogin.js",
+      "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
+    },
+    {
+      "file": "octo.js",
+      "sha256": "79d54f51f16c784543ff6d92d5cc85db3803c7ad3ca4e8795bfc26f4cf2a07d7"
+    },
+    {
+      "file": "headless.js",
+      "sha256": "88e7c3f388dbaf1c109b42c3e203f3e7f98089504a7729a6e2388febc1203d50"
+    }
+  ],
+  "status": "incomplete",
+  "source_changed": false,
+  "diagnostic_timeout_ms": 3000,
+  "total_ms": 56.5,
+  "results": {
+    "ads_power": {
+      "value": false,
+      "error": null,
+      "duration_ms": 0.1,
+      "placeholder": true
+    },
+    "dolphin_anty": {
+      "value": false,
+      "error": null,
+      "duration_ms": 0,
+      "placeholder": true
+    },
+    "gologin": {
+      "value": false,
+      "error": null,
+      "duration_ms": 0,
+      "placeholder": true
+    },
+    "multilogin": {
+      "value": false,
+      "error": null,
+      "duration_ms": 0,
+      "placeholder": true
+    },
+    "octo": {
+      "value": false,
+      "error": null,
+      "duration_ms": 0.3,
+      "placeholder": false
+    },
+    "headless": {
+      "value": false,
+      "error": null,
+      "duration_ms": 3.4,
+      "placeholder": false
+    }
+  }
+}
