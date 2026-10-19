@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 
 const shellPath = '/Users/n/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-arm64/chrome-headless-shell';
 const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const octiumPath = '/Users/n/.Octo Browser/bin/Octium/155.2612.6/Octium.app/Contents/MacOS/Octium';
 
 async function testTarget(name, launchOptions, expected) {
   let browser;
@@ -33,7 +34,7 @@ async function main() {
   // 1. Playwright Chromium Headless
   allPass = await testTarget('Playwright Chromium (Headless)', { headless: true }, true) && allPass;
 
-  // 2. Playwright Chromium Headed (MUST NOT FALSE POSITIVE)
+  // 2. Playwright Chromium Headed Control
   allPass = await testTarget('Playwright Chromium (Headed Control)', { headless: false }, false) && allPass;
 
   // 3. Playwright Chromium Headless Shell
@@ -42,11 +43,17 @@ async function main() {
   // 4. System Google Chrome Headless
   allPass = await testTarget('System Google Chrome (Headless)', { headless: true, executablePath: chromePath }, true) && allPass;
 
-  // 5. System Google Chrome Headed (MUST NOT FALSE POSITIVE)
+  // 5. System Google Chrome Headed Control
   allPass = await testTarget('System Google Chrome (Headed Control)', { headless: false, executablePath: chromePath }, false) && allPass;
 
+  // 6. Octium (Octo Browser) Headless
+  allPass = await testTarget('Octium / Octo Engine (Headless)', { headless: true, executablePath: octiumPath }, true) && allPass;
+
+  // 7. Octium (Octo Browser) Headed Control
+  allPass = await testTarget('Octium / Octo Engine (Headed Control)', { headless: false, executablePath: octiumPath }, false) && allPass;
+
   console.log('\n====================================================');
-  console.log(`OVERALL STATUS: ${allPass ? 'ALL TESTS PASSED PERFECTLY' : 'SOME TESTS FAILED'}`);
+  console.log(`OVERALL STATUS: ${allPass ? 'ALL 7 TARGETS PASSED PERFECTLY' : 'SOME TESTS FAILED'}`);
   console.log('====================================================\n');
 
   process.exit(allPass ? 0 : 1);
