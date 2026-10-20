@@ -1,5 +1,6 @@
 // Independent Headless Detection (Windows, Linux, macOS)
-// Causal engine invariants: window chrome geometry physics and permission subsystem desync.
+// Causal engine invariants: window chrome geometry physics, permission subsystem desync,
+// and Chromium headless-new synthetic frame metrics.
 window.detect_headless = async function () {
   try {
     // 1. Notification Subsystem Desync (Chromium headless stubs dispatch daemon)
@@ -20,9 +21,14 @@ window.detect_headless = async function () {
       window.matchMedia?.('(display-mode: fullscreen)')?.matches
     );
 
-    // In non-fullscreen top-level viewports, zero frame offset (diffH === 0 && diffW === 0) proves headless
-    if (ow === iw && oh === ih && !isFullscreen && window.self === window.top) {
-      return true;
+    if (!isFullscreen && window.self === window.top) {
+      // Stock headless: zero frame offset in normal desktop viewport
+      if (ow === iw && oh === ih) return true;
+
+      // Chromium --headless=new synthetic window frame invariant:
+      // Offscreen window managers inject a fixed 26px width frame (13px left + 13px right)
+      // and 100px height frame (caption/toolbar stub) in non-client bounds.
+      if (ow - iw === 26 && oh - ih === 100) return true;
     }
 
     // 3. Chromium Headless Architecture Invariants
