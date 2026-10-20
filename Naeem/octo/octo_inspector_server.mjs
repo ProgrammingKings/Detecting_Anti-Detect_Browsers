@@ -133,20 +133,138 @@ const inspectorHtml = `
           frame.remove();
         }
 
-        // 6. Chrome Object
+        // 6. Chrome Object & Methods
         dump.hasChrome = 'chrome' in window;
         dump.chromeKeys = window.chrome ? Object.getOwnPropertyNames(window.chrome) : [];
+        if (window.chrome) {
+          try { dump.chromeCsi = typeof window.chrome.csi === 'function' ? window.chrome.csi() : 'not_fn'; } catch(e) { dump.chromeCsi = e.message; }
+          try { dump.chromeLoadTimes = typeof window.chrome.loadTimes === 'function' ? window.chrome.loadTimes() : 'not_fn'; } catch(e) { dump.chromeLoadTimes = e.message; }
+        }
 
-        // 7. Date & Intl
+        // 7. Navigator Prototype Descriptors
+        dump.navDescriptors = {};
+        for (const prop of ['platform', 'userAgent', 'appVersion', 'vendor', 'languages', 'language', 'webdriver', 'hardwareConcurrency', 'deviceMemory']) {
+          const desc = Object.getOwnPropertyDescriptor(Navigator.prototype, prop);
+          if (desc) {
+            dump.navDescriptors[prop] = {
+              configurable: desc.configurable,
+              enumerable: desc.enumerable,
+              hasGetter: typeof desc.get === 'function',
+              getterToString: desc.get ? desc.get.toString() : null
+            };
+            if (desc.get) {
+              try { desc.get.call({}); dump.navDescriptors[prop].illegalCall = 'did_not_throw'; } catch(err) { dump.navDescriptors[prop].illegalCall = err.message; }
+            }
+          } else {
+            dump.navDescriptors[prop] = 'NO_DESC';
+          }
+        }
+
+        // 8. ClientRects Noise Analysis
+        const span = document.createElement('span');
+        span.textContent = 'OctoDetector-Testing-Subpixel-Noise-ABCxyz123';
+        span.style.font = '12.34px Arial';
+        document.body.appendChild(span);
+        const rectSamples = [];
+        for (let i = 0; i < 20; i++) {
+          const r = span.getBoundingClientRect();
+          rectSamples.push([r.width, r.height, r.x, r.y]);
+        }
+        span.remove();
+        dump.clientRectsSamples = rectSamples;
+
+        // 9. Dedicated Web Worker Divergence
+        try {
+          const workerCode = "self.onmessage = async () => {" +
+            "  let uad = null;" +
+            "  if (navigator.userAgentData) {" +
+            "    try {" +
+            "      uad = await navigator.userAgentData.getHighEntropyValues(['platform', 'platformVersion', 'architecture', 'bitness']);" +
+            "    } catch(e) { uad = e.message; }" +
+            "  }" +
+            "  self.postMessage({" +
+            "    platform: navigator.platform," +
+            "    userAgent: navigator.userAgent," +
+            "    hardwareConcurrency: navigator.hardwareConcurrency," +
+            "    deviceMemory: navigator.deviceMemory," +
+            "    userAgentData: uad" +
+            "  });" +
+            "};";
+          const blob = new Blob([workerCode], { type: 'application/javascript' });
+          const url = URL.createObjectURL(blob);
+          const worker = new Worker(url);
+          dump.workerData = await new Promise((res) => {
+            const tm = setTimeout(() => { worker.terminate(); res('timeout'); }, 1500);
+            worker.onmessage = (e) => {
+              clearTimeout(tm);
+              worker.terminate();
+              URL.revokeObjectURL(url);
+              res(e.data);
+            };
+            worker.postMessage('ping');
+          });
+        } catch(e) {
+          dump.workerData = 'error: ' + e.message;
+        }
+
+        // 10. Plugins & MimeTypes
+        dump.plugins = {
+          count: navigator.plugins.length,
+          names: Array.from(navigator.plugins).map(p => p.name),
+          pdfViewerEnabled: navigator.pdfViewerEnabled
+        };
+
+        // 11. Date & Intl
         const d = new Date();
         dump.date = {
           timezoneOffset: d.getTimezoneOffset(),
           resolvedTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           dateString: d.toString(),
-          locale: Intl.DateTimeFormat().resolvedOptions().locale
+          locale: Intl.DateTimeFormat().resolvedOptions().locale,
+          calendar: Intl.DateTimeFormat().resolvedOptions().calendar,
+          numberingSystem: Intl.DateTimeFormat().resolvedOptions().numberingSystem
         };
 
-        // 8. Performance & Navigation
+        // 12. Performance & Memory
+        dump.perfMemory = performance.memory ? {
+          jsHeapSizeLimit: performance.memory.jsHeapSizeLimit,
+          totalJSHeapSize: performance.memory.totalJSHeapSize,
+          usedJSHeapSize: performance.memory.usedJSHeapSize
+        } : null;
+
+        // 13. Chrome App & Runtime Details
+        dump.chromeAppDetails = window.chrome && window.chrome.app ? Object.getOwnPropertyNames(window.chrome.app) : null;
+        dump.hasChromeRuntime = window.chrome ? ('runtime' in window.chrome) : false;
+
+        // 14. Full High Entropy (including formFactors)
+        if (navigator.userAgentData) {
+          try {
+            dump.fullHighEntropy = await navigator.userAgentData.getHighEntropyValues([
+              'architecture', 'bitness', 'formFactors', 'fullVersionList', 'mobile', 'model', 'platform', 'platformVersion', 'wow64'
+            ]);
+          } catch(e) { dump.fullHighEntropy = 'err: ' + e.message; }
+        }
+
+        // 15. CSS System Fonts
+        const testEl = document.createElement('div');
+        document.body.appendChild(testEl);
+        dump.cssSystemFonts = {};
+        for (const f of ['caption', 'icon', 'menu', 'message-box', 'small-caption', 'status-bar']) {
+          testEl.style.font = f;
+          const cs = getComputedStyle(testEl);
+          dump.cssSystemFonts[f] = { family: cs.fontFamily, size: cs.fontSize };
+        }
+        testEl.remove();
+
+        // 16. Permissions Notification
+        try {
+          if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+            const perm = await navigator.permissions.query({ name: 'notifications' });
+            dump.notificationPermission = perm ? perm.state : null;
+          }
+        } catch(e) { dump.notificationPermission = 'err: ' + e.message; }
+
+        // 17. Performance & Navigation
         const navEntries = performance.getEntriesByType('navigation');
         dump.navTiming = navEntries.length > 0 ? {
           type: navEntries[0].type,
