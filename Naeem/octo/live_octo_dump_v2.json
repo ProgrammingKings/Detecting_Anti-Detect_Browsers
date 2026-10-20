@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-10-20T09:28:42.764Z",
+  "capturedAt": "2026-10-20T10:18:55.206Z",
   "screenValues": {
     "width": 2560,
     "height": 1440,
@@ -14,10 +14,10 @@
     "orientationAngle": 0
   },
   "windowValues": {
-    "innerWidth": 1050,
-    "innerHeight": 723,
-    "outerWidth": 1050,
-    "outerHeight": 810,
+    "innerWidth": 800,
+    "innerHeight": 513,
+    "outerWidth": 0,
+    "outerHeight": 0,
     "screenX": 0,
     "screenY": 0,
     "screenLeft": 0,
@@ -80,12 +80,12 @@
     "wow64": false
   },
   "webrtc": {
-    "sdp": "v=0\r\no=- 5202962752447621563 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:vkUG\r\na=ice-pwd:ah1dV7SYp9umzW3O7HZLMCVN\r\na=ice-options:trickle\r\na=fingerprint:sha-256 3B:61:24:EA:01:95:04:7B:D1:CD:04:D4:B9:5A:C7:C1:F9:F7:CE:D1:E6:8C:07:E3:BD:C1:00:05:06:B1:30:6E\r\na=setup:actpass\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n",
+    "sdp": "v=0\r\no=- 659866222115623336 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=extmap-allow-mixed\r\na=msid-semantic: WMS\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\nc=IN IP4 0.0.0.0\r\na=ice-ufrag:421N\r\na=ice-pwd:41fhVfXEgjQgQtOicCxYp/sn\r\na=ice-options:trickle\r\na=fingerprint:sha-256 EB:13:91:44:D9:82:EA:DB:AF:48:4A:D2:C1:A6:4F:43:57:24:F1:3B:68:5E:6C:C2:55:A0:7A:19:7C:BB:17:74\r\na=setup:actpass\r\na=mid:0\r\na=sctp-port:5000\r\na=max-message-size:262144\r\n",
     "candidates": [
-      "candidate:435557038 1 udp 2113937151 9ff537ba-79a0-450e-b452-360f108971fa.local 52006 typ host generation 0 ufrag vkUG network-cost 999",
-      "candidate:204560299 1 udp 2113939711 6fd7f258-3808-4b38-9c00-e217a284238a.local 55372 typ host generation 0 ufrag vkUG network-cost 999",
-      "candidate:2722770151 1 udp 1677729535 139.135.38.114 54388 typ srflx raddr 0.0.0.0 rport 0 generation 0 ufrag vkUG network-cost 999",
-      "candidate:2257362365 1 udp 1677732095 2400:adc5:43c:6c00:793e:1af7:b356:43a5 55372 typ srflx raddr :: rport 0 generation 0 ufrag vkUG network-cost 999"
+      "candidate:3962174248 1 udp 2113937151 785294be-fb7c-496c-9b4f-b87154a8bed5.local 58637 typ host generation 0 ufrag 421N network-cost 999",
+      "candidate:4193173037 1 udp 2113939711 630ccb6f-5430-4084-aeba-cfb4670580f1.local 59326 typ host generation 0 ufrag 421N network-cost 999",
+      "candidate:1934849083 1 udp 1677732095 2400:adc5:43c:6c00:793e:1af7:b356:43a5 59326 typ srflx raddr :: rport 0 generation 0 ufrag 421N network-cost 999",
+      "candidate:1469433185 1 udp 1677729535 139.135.38.114 55340 typ srflx raddr 0.0.0.0 rport 0 generation 0 ufrag 421N network-cost 999"
     ],
     "error": null
   },
@@ -161,20 +161,20 @@
     "app"
   ],
   "chromeCsi": {
-    "startE": 1792488522725,
-    "onloadT": 1792488522768,
-    "pageT": 701.159,
-    "tran": 16
+    "startE": 1792491534989,
+    "onloadT": 1792491535452,
+    "pageT": 2043.889,
+    "tran": 15
   },
   "chromeLoadTimes": {
-    "requestTime": 1792488522.725,
-    "startLoadTime": 1792488522.725,
-    "commitLoadTime": 1792488522.748,
-    "finishDocumentLoadTime": 1792488522.768,
-    "finishLoadTime": 1792488522.769,
-    "firstPaintTime": 1792488522.8,
+    "requestTime": 1792491534.989,
+    "startLoadTime": 1792491534.989,
+    "commitLoadTime": 1792491535.131,
+    "finishDocumentLoadTime": 1792491535.452,
+    "finishLoadTime": 1792491535.452,
+    "firstPaintTime": 0,
     "firstPaintAfterLoadTime": 0,
-    "navigationType": "Reload",
+    "navigationType": "Other",
     "wasFetchedViaSpdy": false,
     "wasNpnNegotiated": false,
     "npnNegotiatedProtocol": "unknown",
@@ -250,121 +250,121 @@
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ],
     [
       271.59375,
       13.5,
-      389.203125,
+      264.203125,
       294.578125
     ]
   ],
@@ -409,15 +409,15 @@
   "date": {
     "timezoneOffset": -300,
     "resolvedTimezone": "Asia/Karachi",
-    "dateString": "Tue Oct 20 2026 14:28:43 GMT+0500 (پاکستان کا معیاری وقت)",
+    "dateString": "Tue Oct 20 2026 15:18:57 GMT+0500 (پاکستان کا معیاری وقت)",
     "locale": "ur-PK",
     "calendar": "gregory",
     "numberingSystem": "latn"
   },
   "perfMemory": {
     "jsHeapSizeLimit": 4395630592,
-    "totalJSHeapSize": 1619280,
-    "usedJSHeapSize": 1159396
+    "totalJSHeapSize": 1324369,
+    "usedJSHeapSize": 955137
   },
   "chromeAppDetails": [
     "isInstalled",
@@ -497,10 +497,10 @@
   },
   "notificationPermission": "prompt",
   "navTiming": {
-    "type": "reload",
+    "type": "navigate",
     "startTime": 0,
-    "domInteractive": 42.899999998509884,
-    "domComplete": 43.600000001490116
+    "domInteractive": 462.79999999701977,
+    "domComplete": 463.09999999403954
   },
-  "fileId": "profile_1792488523467_1.json"
+  "fileId": "profile_1792491537151_2.json"
 }
