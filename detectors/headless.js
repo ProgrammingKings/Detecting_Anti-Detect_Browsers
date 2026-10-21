@@ -25,10 +25,13 @@ window.detect_headless = async function () {
       // Stock headless: zero frame offset in normal desktop viewport
       if (ow === iw && oh === ih) return true;
 
-      // Chromium --headless=new synthetic window frame invariant:
-      // Offscreen window managers inject a fixed 26px width frame (13px left + 13px right)
-      // and 100px height frame (caption/toolbar stub) in non-client bounds.
-      if (ow - iw === 26 && oh - ih === 100) return true;
+      // Chromium --headless=new synthetic window frame invariants:
+      // Offscreen window managers inject fixed non-client bounds:
+      // macOS: 26px width (13px left + 13px right), 100px height (87px toolbar + 13px bottom)
+      // Windows: 18px width (9px left + 9px right), 96px height (87px toolbar + 9px bottom)
+      const wDiff = ow - iw;
+      const hDiff = oh - ih;
+      if ((wDiff === 26 && hDiff === 100) || (wDiff === 18 && hDiff === 96)) return true;
     }
 
     // 3. Chromium Headless Architecture Invariants
