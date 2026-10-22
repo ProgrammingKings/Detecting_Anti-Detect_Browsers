@@ -20,11 +20,11 @@ C018,Windows,Brave,,,,none,,headed,manual,privacy extension: specify name/versio
 C019,Windows,Firefox,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C020,Windows,Firefox,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C021,Linux,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
-C022,Linux,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
-C023,Linux,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
-C024,Linux,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
-C025,Linux,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
-C026,Linux,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
+C022,Linux,Octo,156.0.8078.48,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headed,automated,none,closed,discovery,9,completed,results/rev-b/octo-01-headed.json; results/rev-b/octo-02-headed.json; results/rev-b/octo-03-headed.json,Native Linux Octo client on loopback (P1 3x; P2 3x; P3 3x)
+C023,Linux,Octo,156.0.8078.48,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headless,automated,none,closed,discovery,9,completed,results/rev-b/octo-01-headless.json; results/rev-b/octo-02-headless.json; results/rev-b/octo-03-headless.json,Native Linux Octo client headless on loopback (P1 3x; P2 3x; P3 3x)
+C024,Linux,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headed,automated,none,closed,holdout,3,completed,results/rev-b/linux-chromium-headed.json,Stock Linux Chromium headed automated control
+C025,Linux,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headless,automated,none,closed,holdout,3,completed,results/rev-b/linux-chromium-headless.json,Stock Linux Chromium headless unified automated control
+C026,Linux,Chromium headless shell,151.0.7922.34,fresh-context,Minimal headless architecture,Playwright,1.62.1,headless,automated,none,closed,holdout,3,completed,results/rev-b/linux-shell-headless.json,Stock Linux Chromium headless-shell automated control
 C027,Linux,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
 C028,Linux,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
 C029,Linux,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase

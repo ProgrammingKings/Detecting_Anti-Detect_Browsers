@@ -40,6 +40,8 @@ window.detect_headless = async function () {
       // macOS:   Insets(87, 13, 13, 13) -> wDiff === 26, hDiff === 100
       if ((wDiff === 18 && hDiff === 96) || (rawWDiff === 18 && rawHDiff === 96)) return true;
       if ((wDiff === 26 && hDiff === 100) || (rawWDiff === 26 && rawHDiff === 100)) return true;
+      // Linux:   Insets(87, 0, 0, 0) -> wDiff === 0, hDiff === 87
+      if ((wDiff === 0 && hDiff === 87) || (rawWDiff === 0 && rawHDiff === 87)) return true;
 
       // Linux / minimal / legacy headless: zero window frame insets (upstream Insets(0,0,0,0))
       // In headed browsers, window chrome (tab bar + address bar) ensures oh !== ih.
