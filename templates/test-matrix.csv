@@ -1,17 +1,17 @@
 case_id,os,browser_product,engine_version,profile_label,profile_settings,framework,framework_version,actual_mode,interaction,extensions,devtools,split,repeats_planned,status,result_file,notes
-C001,Windows,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C002,Windows,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C003,Windows,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C004,Windows,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C005,Windows,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C006,Windows,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C007,Windows,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C008,Windows,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C009,Windows,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C010,Windows,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C011,Windows,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C012,Windows,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C013,Windows,Chrome,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C001,Windows,Octo,155.0.8059.40,octo-manual,Windows 10/11 desktop profile,none,,headed,manual,none,closed,holdout,1,completed,results/rev-a/octo-manual.json,Operator-recorded manual interaction in genuine Octium headed window
+C002,Windows,Octo,155.0.8059.40,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headed,automated,none,closed,discovery/holdout,9,completed,results/rev-a/octo-01-headed.json; results/rev-a/octo-02-headed.json; results/rev-a/octo-03-headed.json,Automated CDP connection to local Octo daemon (P1 discovery 3x; P2 discovery 3x; P3 holdout 3x)
+C003,Windows,Octo,155.0.8059.40,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headless,automated,none,closed,discovery/holdout,9,completed,results/rev-a/octo-01-headless.json; results/rev-a/octo-02-headless.json; results/rev-a/octo-03-headless.json,Automated headless collection via Octo API (P1 discovery 3x; P2 discovery 3x; P3 holdout 3x)
+C004,Windows,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headed,automated,none,closed,discovery,3,completed,results/rev-a/chromium-headed.json,Stock Chromium headed channel automated negative control
+C005,Windows,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headless,automated,none,closed,discovery,3,completed,results/rev-a/chromium-headless.json,Stock Chromium headless channel automated positive headless control
+C006,Windows,Chromium headless shell,151.0.7922.34,fresh-context,Minimal headless architecture,Playwright,1.62.1,headless,automated,none,closed,discovery,3,completed,results/rev-a/shell-headless.json,Stock Chromium headless-shell architecture positive headless control
+C007,Windows,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C008,Windows,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C009,Windows,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C010,Windows,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C011,Windows,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C012,Windows,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C013,Windows,Chrome,155.0.8059.85,clean-01,Clean desktop profile,none,,headed,manual,none,closed,holdout,1,completed,results/rev-a/chrome-manual.json,Operator-recorded manual interaction in genuine Google Chrome desktop
 C014,Windows,Chrome,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C015,Windows,Edge,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C016,Windows,Edge,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
@@ -19,18 +19,18 @@ C017,Windows,Brave,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also co
 C018,Windows,Brave,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C019,Windows,Firefox,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C020,Windows,Firefox,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
-C021,Linux,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C022,Linux,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C023,Linux,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Repeat with separate profiles and holdout settings
-C024,Linux,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C025,Linux,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C026,Linux,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C027,Linux,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C028,Linux,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C029,Linux,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C030,Linux,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C031,Linux,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
-C032,Linux,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Confirm supported engine/tool combination; record unsupported cases
+C021,Linux,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
+C022,Linux,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
+C023,Linux,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
+C024,Linux,Chrome / full Chromium,,,,Playwright,,headed,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
+C025,Linux,Chrome / full Chromium,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
+C026,Linux,Chromium headless shell,,,,Playwright,,headless,automated,none,closed,holdout,3,not_run,,Linux WSL2 control
+C027,Linux,Chrome / full Chromium,,,,Puppeteer,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C028,Linux,Chrome / full Chromium,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C029,Linux,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C030,Linux,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C031,Linux,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
+C032,Linux,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
 C033,Linux,Chrome,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C034,Linux,Chrome,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C035,Linux,Edge,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant

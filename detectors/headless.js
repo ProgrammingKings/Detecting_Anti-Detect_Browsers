@@ -11,7 +11,7 @@ window.detect_headless = async function () {
       } catch (_) {}
     }
 
-    // 2. Window Chrome Geometry Physics (OS desktop window frame invariants)
+    // 2. Window Chrome Geometry Physics & Synthetic Inset Contracts
     const { outerWidth: ow, outerHeight: oh, innerWidth: iw, innerHeight: ih } = window;
     if (ow === 0 && oh === 0) return true;
 
@@ -21,34 +21,37 @@ window.detect_headless = async function () {
       window.matchMedia?.('(display-mode: fullscreen)')?.matches
     );
 
-    if (!isFullscreen && window.self === window.top) {
+    // Guard against Human False Positives when a human user presses F11 or uses auto-hide taskbar fullscreen:
+    // In genuine human browsing, automation is absent (!navigator.webdriver), and fullscreen exactly spans
+    // the physical monitor coordinates from (0,0).
+    const isHumanFullscreen = !navigator.webdriver &&
+      (iw === screen.width && ih === screen.height) &&
+      (window.screenX === 0 && window.screenY === 0);
+
+    if (!isFullscreen && !isHumanFullscreen && window.self === window.top) {
       const wDiff = ow - iw;
       const hDiff = oh - ih;
       const dpr = window.devicePixelRatio || 1;
       const rawWDiff = Math.round(wDiff * dpr);
       const rawHDiff = Math.round(hDiff * dpr);
 
-      // Stock / Linux headless: zero frame offset + unshifted origin or zero taskbar delta
-      if (ow === iw && oh === ih) {
-        const zeroTaskbar = screen.availWidth === screen.width && screen.availHeight === screen.height;
-        const zeroOrigin = (window.screenX === 0 || window.screenLeft === 0) && (window.screenY === 0 || window.screenTop === 0);
-        if (zeroTaskbar || zeroOrigin) return true;
-      }
+      // Chromium --headless=new synthetic window frame insets (upstream HeadlessModeBrowserWindow):
+      // Windows: Insets(87, 9, 9, 9) -> wDiff === 18, hDiff === 96
+      // macOS:   Insets(87, 13, 13, 13) -> wDiff === 26, hDiff === 100
+      if ((wDiff === 18 && hDiff === 96) || (rawWDiff === 18 && rawHDiff === 96)) return true;
+      if ((wDiff === 26 && hDiff === 100) || (rawWDiff === 26 && rawHDiff === 100)) return true;
 
-      // Chromium --headless=new synthetic window frame invariants:
-      // Offscreen window managers inject fixed non-client bounds with unshifted (0,0) screen origin:
-      // macOS: 26px width (13px left + 13px right), 100px height (87px toolbar + 13px bottom)
-      // Windows: 18px width (9px left + 9px right), 96px height (87px toolbar + 9px bottom)
-      const zeroOrigin = (window.screenX === 0 || window.screenLeft === 0) && (window.screenY === 0 || window.screenTop === 0);
-      if (zeroOrigin && (ow < screen.availWidth || oh < screen.availHeight)) {
-        if ((wDiff === 26 && hDiff === 100) || (rawWDiff === 26 && rawHDiff === 100)) return true;
-        if ((wDiff === 18 && hDiff === 96) || (rawWDiff === 18 && rawHDiff === 96)) return true;
+      // Linux / minimal / legacy headless: zero window frame insets (upstream Insets(0,0,0,0))
+      // In headed browsers, window chrome (tab bar + address bar) ensures oh !== ih.
+      // Zero insets outside human fullscreen indicates headless execution.
+      if (ow === iw && oh === ih) {
+        return true;
       }
     }
 
-    // 3. Chromium Headless Architecture Invariants
+    // 3. Chromium Headless Architecture Invariants (headless-shell / minimal headless)
     const isBlink = Boolean(window.chrome || 'webkitRequestFileSystem' in window);
-    if (isBlink && (!window.chrome || (navigator.plugins?.length === 0 && ow === iw && oh === ih))) {
+    if (isBlink && (!window.chrome || (navigator.plugins?.length === 0 && navigator.pdfViewerEnabled === false && ow === iw))) {
       return true;
     }
 

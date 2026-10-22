@@ -1,0 +1,102 @@
+{
+  "kind": "local_research_report",
+  "official_score": null,
+  "measured_targets": [
+    "octo"
+  ],
+  "unmeasured_targets": [
+    "ads_power",
+    "dolphin_anty",
+    "gologin",
+    "multilogin"
+  ],
+  "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
+  "attempted": 29,
+  "valid": 29,
+  "invalid": 0,
+  "exact_matches": 29,
+  "collisions": 0,
+  "human_controls": 1,
+  "human_false_positives": 0,
+  "headless_runs": 15,
+  "headless_misses": 0,
+  "headed_runs": 14,
+  "headed_false_positives": 0,
+  "local_gate_status": "no_scoped_gate_failures_in_recorded_runs",
+  "per_product": {
+    "octo": {
+      "positive_runs": 19,
+      "detected": 19,
+      "negative_runs": 10,
+      "false_positives": 0
+    }
+  },
+  "by_configuration": {
+    "[\"Windows\",\"155.0.8059.85\",\"none\",false,\"manual\",\"holdout\"]": {
+      "attempted": 1,
+      "valid": 1,
+      "exact_matches": 1,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"151.0.7922.34\",\"none\",false,\"automated\",\"discovery\"]": {
+      "attempted": 3,
+      "valid": 3,
+      "exact_matches": 3,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"151.0.7922.34\",\"none\",true,\"automated\",\"discovery\"]": {
+      "attempted": 6,
+      "valid": 6,
+      "exact_matches": 6,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"155.0.8059.40\",\"octo\",false,\"automated\",\"discovery\"]": {
+      "attempted": 6,
+      "valid": 6,
+      "exact_matches": 6,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"155.0.8059.40\",\"octo\",true,\"automated\",\"discovery\"]": {
+      "attempted": 6,
+      "valid": 6,
+      "exact_matches": 6,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"155.0.8059.40\",\"octo\",false,\"automated\",\"holdout\"]": {
+      "attempted": 3,
+      "valid": 3,
+      "exact_matches": 3,
+      "invalid": 0
+    },
+    "[\"win32 10.0.26300\",\"155.0.8059.40\",\"octo\",true,\"automated\",\"holdout\"]": {
+      "attempted": 3,
+      "valid": 3,
+      "exact_matches": 3,
+      "invalid": 0
+    },
+    "[\"Windows\",\"155.0.8059.40\",\"octo\",false,\"manual\",\"holdout\"]": {
+      "attempted": 1,
+      "valid": 1,
+      "exact_matches": 1,
+      "invalid": 0
+    }
+  },
+  "invalid_reasons": {},
+  "runtime_ms": {
+    "ads_power": null,
+    "dolphin_anty": null,
+    "gologin": null,
+    "multilogin": null,
+    "octo": {
+      "n": 29,
+      "mean": 1.3137931034482762,
+      "p95": 2.6
+    },
+    "headless": {
+      "n": 29,
+      "mean": 0.9241379310344829,
+      "p95": 1.6
+    }
+  },
+  "coverage_note": "Only recorded configurations are measured. Repeated runs are not independent users or profiles. No official score or generalization guarantee."
+}

@@ -5,5 +5,3 @@ results/*.json
 results/*.csv
 dist/
 *.log
-
-not-git/*

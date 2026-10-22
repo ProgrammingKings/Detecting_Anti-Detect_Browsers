@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "context": {
+    "expected_product": "octo",
+    "expected_headless": false,
+    "interaction": "manual",
+    "split": "holdout",
+    "os": "Windows",
+    "engine_version": "155.0.8059.40",
+    "profile_label": "octo-manual",
+    "notes": "",
+    "launch_method": "operator-recorded",
+    "ground_truth_source": "operator annotation after observation"
+  },
+  "observation": {
+    "schema_version": 1,
+    "captured_at": "2026-10-21T20:34:25.085Z",
+    "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
+    "detector_files": [
+      {
+        "file": "ads_power.js",
+        "sha256": "13adbd0ebf6ec3709deb30609bac1b56f391dd30e8b1744f93d9fc0839f76ed9"
+      },
+      {
+        "file": "dolphin_anty.js",
+        "sha256": "0bdd4ff993a83e125f5929b81537922c130ea12daf2dea33f3b799e59416da42"
+      },
+      {
+        "file": "gologin.js",
+        "sha256": "ce7236d40aa06962a5c7d7bc592c9d2fad6135babeba9b9970e272f410801480"
+      },
+      {
+        "file": "multilogin.js",
+        "sha256": "439db407ea5d0c66833a13a971923560a765709df01b7a75851e20436e89d51d"
+      },
+      {
+        "file": "octo.js",
+        "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+      },
+      {
+        "file": "headless.js",
+        "sha256": "9ee95275863224fda7812b15f3f22db7f8e39bdbac9d627e6f3d6a0e29095809"
+      }
+    ],
+    "status": "incomplete",
+    "source_changed": false,
+    "diagnostic_timeout_ms": 3000,
+    "total_ms": 88.1,
+    "results": {
+      "ads_power": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.1,
+        "placeholder": true
+      },
+      "dolphin_anty": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.1,
+        "placeholder": true
+      },
+      "gologin": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.1,
+        "placeholder": true
+      },
+      "multilogin": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0,
+        "placeholder": true
+      },
+      "octo": {
+        "value": true,
+        "error": null,
+        "duration_ms": 2.1,
+        "placeholder": false
+      },
+      "headless": {
+        "value": false,
+        "error": null,
+        "duration_ms": 2.6,
+        "placeholder": false
+      }
+    }
+  }
+}

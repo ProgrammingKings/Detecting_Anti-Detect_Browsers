@@ -14,8 +14,8 @@
   },
   "observation": {
     "schema_version": 1,
-    "captured_at": "2026-10-21T17:59:28.463Z",
-    "detector_set_id": "289ec172fc1cfdef94c22055117df6e06bca59683ce94f9c4f707d97d862fa1b",
+    "captured_at": "2026-10-21T20:34:02.293Z",
+    "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
     "detector_files": [
       {
         "file": "ads_power.js",
@@ -35,22 +35,22 @@
       },
       {
         "file": "octo.js",
-        "sha256": "1df5b6c80b20d4284c0072026c181ade6dce722d3eb799ee65e37e7fe07705df"
+        "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
       },
       {
         "file": "headless.js",
-        "sha256": "742f2e5beaa64f52ac9a87ce3fca087d740b7055d791199a0d4f9cc3637c0766"
+        "sha256": "9ee95275863224fda7812b15f3f22db7f8e39bdbac9d627e6f3d6a0e29095809"
       }
     ],
     "status": "incomplete",
     "source_changed": false,
     "diagnostic_timeout_ms": 3000,
-    "total_ms": 62,
+    "total_ms": 42.4,
     "results": {
       "ads_power": {
         "value": false,
         "error": null,
-        "duration_ms": 0.1,
+        "duration_ms": 0,
         "placeholder": true
       },
       "dolphin_anty": {
@@ -74,13 +74,13 @@
       "octo": {
         "value": false,
         "error": null,
-        "duration_ms": 1.2,
+        "duration_ms": 0.9,
         "placeholder": false
       },
       "headless": {
         "value": false,
         "error": null,
-        "duration_ms": 0.9,
+        "duration_ms": 0.7,
         "placeholder": false
       }
     }

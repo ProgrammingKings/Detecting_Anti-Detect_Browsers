@@ -7,28 +7,43 @@ window.detect_octo = async function () {
     // and SetSmallCaptionFontMetrics. When running a Windows profile, Octo's css_windows_system_font
     // forces status-bar, menu, and small-caption to "Segoe UI" (12px), but leaves caption, icon,
     // and message-box as Arial (16px).
-    // On genuine Windows, caption and status-bar are both Segoe UI. On genuine macOS/Linux, both are Arial.
-    // Only Octo Browser exhibits this partial patch asymmetry where status-bar is Segoe UI while caption is not.
+    // On genuine Windows, caption and status-bar are both Segoe UI (and caption is never Arial).
+    // On genuine macOS/Linux, both are Arial.
+    // The specific anomaly in Octo on Win32: status-bar is Segoe UI 12px while caption is Arial 16px.
     if (typeof document !== 'undefined' && document.createElement && typeof window.getComputedStyle === 'function') {
-      const root = document.body || document.documentElement;
-      if (root) {
-        const el = document.createElement('div');
-        el.style.display = 'none';
-        root.appendChild(el);
-        try {
-          el.style.font = 'status-bar';
-          const sbFamily = window.getComputedStyle(el).fontFamily || '';
-          const sbSize = window.getComputedStyle(el).fontSize || '';
+      const isWin = typeof navigator !== 'undefined' && (
+        navigator.platform === 'Win32' ||
+        navigator.userAgentData?.platform === 'Windows'
+      );
+      if (isWin) {
+        const root = document.body || document.documentElement;
+        if (root) {
+          const el = document.createElement('div');
+          el.style.display = 'none';
+          root.appendChild(el);
+          try {
+            el.style.font = 'status-bar';
+            const sbStyle = window.getComputedStyle(el);
+            const sbFamily = sbStyle.fontFamily || '';
+            const sbSize = sbStyle.fontSize || '';
 
-          el.style.font = 'caption';
-          const capFamily = window.getComputedStyle(el).fontFamily || '';
-          const capSize = window.getComputedStyle(el).fontSize || '';
+            el.style.font = 'caption';
+            const capStyle = window.getComputedStyle(el);
+            const capFamily = capStyle.fontFamily || '';
+            const capSize = capStyle.fontSize || '';
 
-          if (sbFamily.includes('Segoe UI') && !capFamily.includes('Segoe UI') && sbSize === '12px' && capSize === '16px') {
-            return true;
+            const isOctoFontAsymmetry = sbFamily.includes('Segoe UI') &&
+              !capFamily.includes('Segoe UI') &&
+              capFamily.includes('Arial') &&
+              sbSize === '12px' &&
+              capSize === '16px';
+
+            if (isOctoFontAsymmetry) {
+              return true;
+            }
+          } finally {
+            el.remove();
           }
-        } finally {
-          el.remove();
         }
       }
     }

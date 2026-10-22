@@ -3,20 +3,14 @@ import { platform, release } from 'node:os';
 import { args, assertOptions, required, expectedContext, saveJson } from './shared.mjs';
 
 const require = createRequire(import.meta.url);
-async function localOcto(base, operation, body, retries = 3) {
-  for (let attempt = 0; attempt <= retries; attempt++) {
-    const response = await fetch(new URL('/api/profiles/' + operation, base), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body), signal: AbortSignal.timeout(90000)
-    });
-    const data = await response.json();
-    if (data.code === 'rate_limited' && attempt < retries) {
-      await new Promise(r => setTimeout(r, 6000));
-      continue;
-    }
-    if (!response.ok || data.error || data.code) throw new Error(`Octo ${operation} failed: ${data.code || data.error || response.status}`);
-    return data;
-  }
+async function localOcto(base, operation, body) {
+  const response = await fetch(new URL('/api/profiles/' + operation, base), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(90000)
+  });
+  const data = await response.json();
+  if (!response.ok || data.error || data.code) throw new Error(`Octo ${operation} failed: ${data.code || data.error || response.status}`);
+  return data;
 }
 
 try {
@@ -89,7 +83,6 @@ try {
     records.push({ schema_version:1, context, observation });
     console.log(`Run ${index + 1}/${count}: ${observation.status}`);
     if (context.cleanup_warning) { console.error(context.cleanup_warning); break; }
-    if (kind === 'octo' && index + 1 < count) await new Promise(r => setTimeout(r, 4000));
   }
   await saveJson(out, {schema_version:1, records});
   console.log(`Saved ${records.length} local observations to ${out}`);
