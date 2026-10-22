@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "context": {
+    "expected_product": "none",
+    "expected_headless": false,
+    "interaction": "manual",
+    "split": "holdout",
+    "os": "Linux",
+    "engine_version": "156.0.8078.47",
+    "profile_label": "clean-01",
+    "notes": "",
+    "launch_method": "operator-recorded",
+    "ground_truth_source": "operator annotation after observation"
+  },
+  "observation": {
+    "schema_version": 1,
+    "captured_at": "2026-10-22T12:14:13.397Z",
+    "detector_set_id": "72b1618e713f7ce2bd5df0418f0bed41baa26d7575a85453dbecb52f02ec163d",
+    "detector_files": [
+      {
+        "file": "ads_power.js",
+        "sha256": "13adbd0ebf6ec3709deb30609bac1b56f391dd30e8b1744f93d9fc0839f76ed9"
+      },
+      {
+        "file": "dolphin_anty.js",
+        "sha256": "0bdd4ff993a83e125f5929b81537922c130ea12daf2dea33f3b799e59416da42"
+      },
+      {
+        "file": "gologin.js",
+        "sha256": "ce7236d40aa06962a5c7d7bc592c9d2fad6135babeba9b9970e272f410801480"
+      },
+      {
+        "file": "multilogin.js",
+        "sha256": "439db407ea5d0c66833a13a971923560a765709df01b7a75851e20436e89d51d"
+      },
+      {
+        "file": "octo.js",
+        "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+      },
+      {
+        "file": "headless.js",
+        "sha256": "ccf24d20b6998075ddaab4250a16320fa125cdc144a4e5312a30875103e10d6b"
+      }
+    ],
+    "status": "incomplete",
+    "source_changed": false,
+    "diagnostic_timeout_ms": 3000,
+    "total_ms": 264.5,
+    "results": {
+      "ads_power": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.1,
+        "placeholder": true
+      },
+      "dolphin_anty": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0,
+        "placeholder": true
+      },
+      "gologin": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.1,
+        "placeholder": true
+      },
+      "multilogin": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0,
+        "placeholder": true
+      },
+      "octo": {
+        "value": false,
+        "error": null,
+        "duration_ms": 0.7,
+        "placeholder": false
+      },
+      "headless": {
+        "value": false,
+        "error": null,
+        "duration_ms": 2.8,
+        "placeholder": false
+      }
+    }
+  }
+}

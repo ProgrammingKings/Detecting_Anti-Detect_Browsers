@@ -7,13 +7,13 @@
         "expected_product": "none",
         "expected_headless": true,
         "interaction": "automated",
-        "split": "discovery",
+        "split": "holdout",
         "os": "linux 7.0.0-38-generic",
         "engine_version": "151.0.7922.34",
         "launch_method": "chromium",
         "framework": "playwright",
         "framework_version": "1.62.1",
-        "profile_label": "fresh-context-1",
+        "profile_label": "fresh-context",
         "repeat_index": 1,
         "notes": "",
         "session_policy": "new browser process and context",
@@ -21,8 +21,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-22T09:45:54.163Z",
-        "detector_set_id": "6849d56fcd3209068b744a5b504d45564a9c90e6c9c544fec5866ebe1feffc9d",
+        "captured_at": "2026-10-22T12:13:49.793Z",
+        "detector_set_id": "72b1618e713f7ce2bd5df0418f0bed41baa26d7575a85453dbecb52f02ec163d",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -46,13 +46,13 @@
           },
           {
             "file": "headless.js",
-            "sha256": "de79d549209b6b80a8e66d415339de745f42c12ef1b7decd03b1b4b1e805a086"
+            "sha256": "ccf24d20b6998075ddaab4250a16320fa125cdc144a4e5312a30875103e10d6b"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 127,
+        "total_ms": 153.9,
         "results": {
           "ads_power": {
             "value": false,
@@ -85,9 +85,9 @@
             "placeholder": false
           },
           "headless": {
-            "value": true,
+            "value": false,
             "error": null,
-            "duration_ms": 1.3,
+            "duration_ms": 1.6,
             "placeholder": false
           }
         }
@@ -99,13 +99,13 @@
         "expected_product": "none",
         "expected_headless": true,
         "interaction": "automated",
-        "split": "discovery",
+        "split": "holdout",
         "os": "linux 7.0.0-38-generic",
         "engine_version": "151.0.7922.34",
         "launch_method": "chromium",
         "framework": "playwright",
         "framework_version": "1.62.1",
-        "profile_label": "fresh-context-2",
+        "profile_label": "fresh-context",
         "repeat_index": 2,
         "notes": "",
         "session_policy": "new browser process and context",
@@ -113,8 +113,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-22T09:45:54.906Z",
-        "detector_set_id": "6849d56fcd3209068b744a5b504d45564a9c90e6c9c544fec5866ebe1feffc9d",
+        "captured_at": "2026-10-22T12:13:50.579Z",
+        "detector_set_id": "72b1618e713f7ce2bd5df0418f0bed41baa26d7575a85453dbecb52f02ec163d",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -138,18 +138,18 @@
           },
           {
             "file": "headless.js",
-            "sha256": "de79d549209b6b80a8e66d415339de745f42c12ef1b7decd03b1b4b1e805a086"
+            "sha256": "ccf24d20b6998075ddaab4250a16320fa125cdc144a4e5312a30875103e10d6b"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 136.8,
+        "total_ms": 164.2,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 0.1,
+            "duration_ms": 0.4,
             "placeholder": true
           },
           "dolphin_anty": {
@@ -161,7 +161,7 @@
           "gologin": {
             "value": false,
             "error": null,
-            "duration_ms": 0.2,
+            "duration_ms": 0.1,
             "placeholder": true
           },
           "multilogin": {
@@ -173,13 +173,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 0.7,
+            "duration_ms": 1,
             "placeholder": false
           },
           "headless": {
-            "value": true,
+            "value": false,
             "error": null,
-            "duration_ms": 0.9,
+            "duration_ms": 3.5,
             "placeholder": false
           }
         }
@@ -191,13 +191,13 @@
         "expected_product": "none",
         "expected_headless": true,
         "interaction": "automated",
-        "split": "discovery",
+        "split": "holdout",
         "os": "linux 7.0.0-38-generic",
         "engine_version": "151.0.7922.34",
         "launch_method": "chromium",
         "framework": "playwright",
         "framework_version": "1.62.1",
-        "profile_label": "fresh-context-3",
+        "profile_label": "fresh-context",
         "repeat_index": 3,
         "notes": "",
         "session_policy": "new browser process and context",
@@ -205,8 +205,8 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-22T09:45:55.708Z",
-        "detector_set_id": "6849d56fcd3209068b744a5b504d45564a9c90e6c9c544fec5866ebe1feffc9d",
+        "captured_at": "2026-10-22T12:13:51.375Z",
+        "detector_set_id": "72b1618e713f7ce2bd5df0418f0bed41baa26d7575a85453dbecb52f02ec163d",
         "detector_files": [
           {
             "file": "ads_power.js",
@@ -230,24 +230,24 @@
           },
           {
             "file": "headless.js",
-            "sha256": "de79d549209b6b80a8e66d415339de745f42c12ef1b7decd03b1b4b1e805a086"
+            "sha256": "ccf24d20b6998075ddaab4250a16320fa125cdc144a4e5312a30875103e10d6b"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 140.4,
+        "total_ms": 153.1,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 0.2,
+            "duration_ms": 0,
             "placeholder": true
           },
           "dolphin_anty": {
             "value": false,
             "error": null,
-            "duration_ms": 0,
+            "duration_ms": 0.2,
             "placeholder": true
           },
           "gologin": {
@@ -265,13 +265,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 1.6,
+            "duration_ms": 1.3,
             "placeholder": false
           },
           "headless": {
-            "value": true,
+            "value": false,
             "error": null,
-            "duration_ms": 1.6,
+            "duration_ms": 3.3,
             "placeholder": false
           }
         }

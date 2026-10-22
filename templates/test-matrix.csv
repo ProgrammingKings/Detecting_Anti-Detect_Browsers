@@ -19,9 +19,9 @@ C017,Windows,Brave,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also co
 C018,Windows,Brave,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C019,Windows,Firefox,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C020,Windows,Firefox,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
-C021,Linux,Octo,,,,,,headed,manual,none,closed,discovery,3,not_run,,Requires native Linux Octo desktop client on loopback
-C022,Linux,Octo,156.0.8078.48,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headed,automated,none,closed,discovery,9,completed,results/rev-b/octo-01-headed.json; results/rev-b/octo-02-headed.json; results/rev-b/octo-03-headed.json,Native Linux Octo client on loopback (P1 3x; P2 3x; P3 3x)
-C023,Linux,Octo,156.0.8078.48,octo-01; octo-02; octo-03,Distinct hardware profiles,Octo API + Playwright,1.62.1,headless,automated,none,closed,discovery,9,completed,results/rev-b/octo-01-headless.json; results/rev-b/octo-02-headless.json; results/rev-b/octo-03-headless.json,Native Linux Octo client headless on loopback (P1 3x; P2 3x; P3 3x)
+C021,Linux,Octo,,,,none,,headed,manual,none,closed,holdout,1,not_run,,Not run on Linux host; Octo client and license are currently bound to the Windows workstation host
+C022,Linux,Octo,,,,Octo API + Playwright,,headed,automated,none,closed,discovery/holdout,9,not_run,,Not run on Linux host; Octo client and license are currently bound to the Windows workstation host
+C023,Linux,Octo,,,,Octo API + Playwright,,headless,automated,none,closed,discovery/holdout,9,not_run,,Not run on Linux host; Octo client and license are currently bound to the Windows workstation host
 C024,Linux,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headed,automated,none,closed,holdout,3,completed,results/rev-b/linux-chromium-headed.json,Stock Linux Chromium headed automated control
 C025,Linux,Chrome / full Chromium,151.0.7922.34,fresh-context,Default stock configuration,Playwright,1.62.1,headless,automated,none,closed,holdout,3,completed,results/rev-b/linux-chromium-headless.json,Stock Linux Chromium headless unified automated control
 C026,Linux,Chromium headless shell,151.0.7922.34,fresh-context,Minimal headless architecture,Playwright,1.62.1,headless,automated,none,closed,holdout,3,completed,results/rev-b/linux-shell-headless.json,Stock Linux Chromium headless-shell automated control
@@ -31,7 +31,7 @@ C029,Linux,Chromium headless shell,,,,Puppeteer,,headless,automated,none,closed,
 C030,Linux,Chrome / full Chromium,,,,Selenium,,headed,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
 C031,Linux,Chrome / full Chromium,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
 C032,Linux,Chromium headless shell,,,,Selenium,,headless,automated,none,closed,holdout,3,not_run,,Not run in initial assessment phase
-C033,Linux,Chrome,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
+C033,Linux,Chrome,156.0.8078.47,clean-01,Clean desktop profile,none,,headed,manual,none,closed,holdout,1,completed,results/rev-b/linux-chrome-manual.json,Operator-recorded manual interaction in genuine Linux desktop browser
 C034,Linux,Chrome,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C035,Linux,Edge,,,,none,,headed,manual,none,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
 C036,Linux,Edge,,,,none,,headed,manual,privacy extension: specify name/version,closed,holdout,3,not_run,,Also compare DevTools open/closed where relevant
