@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "schema_version": 1,
+      "context": {
+        "expected_product": "none",
+        "expected_headless": false,
+        "interaction": "automated",
+        "split": "discovery",
+        "os": "win32 10.0.26300",
+        "engine_version": "151.0.7922.34",
+        "launch_method": "chromium",
+        "framework": "playwright",
+        "framework_version": "1.62.1",
+        "profile_label": "fresh-context-1",
+        "repeat_index": 1,
+        "notes": "",
+        "session_policy": "new browser process and context",
+        "ground_truth_source": "launcher settings"
+      },
+      "observation": {
+        "schema_version": 1,
+        "captured_at": "2026-10-23T07:20:15.726Z",
+        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "detector_files": [
+          {
+            "file": "ads_power.js",
+            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+          },
+          {
+            "file": "dolphin_anty.js",
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
+          },
+          {
+            "file": "gologin.js",
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
+          },
+          {
+            "file": "multilogin.js",
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
+          },
+          {
+            "file": "octo.js",
+            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+          },
+          {
+            "file": "headless.js",
+            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+          }
+        ],
+        "status": "incomplete",
+        "source_changed": false,
+        "diagnostic_timeout_ms": 3000,
+        "total_ms": 48.4,
+        "results": {
+          "ads_power": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.9,
+            "placeholder": false
+          },
+          "dolphin_anty": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "gologin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "multilogin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "octo": {
+            "value": false,
+            "error": null,
+            "duration_ms": 1.1,
+            "placeholder": false
+          },
+          "headless": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.8,
+            "placeholder": false
+          }
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "context": {
+        "expected_product": "none",
+        "expected_headless": false,
+        "interaction": "automated",
+        "split": "discovery",
+        "os": "win32 10.0.26300",
+        "engine_version": "151.0.7922.34",
+        "launch_method": "chromium",
+        "framework": "playwright",
+        "framework_version": "1.62.1",
+        "profile_label": "fresh-context-2",
+        "repeat_index": 2,
+        "notes": "",
+        "session_policy": "new browser process and context",
+        "ground_truth_source": "launcher settings"
+      },
+      "observation": {
+        "schema_version": 1,
+        "captured_at": "2026-10-23T07:20:19.493Z",
+        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "detector_files": [
+          {
+            "file": "ads_power.js",
+            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+          },
+          {
+            "file": "dolphin_anty.js",
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
+          },
+          {
+            "file": "gologin.js",
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
+          },
+          {
+            "file": "multilogin.js",
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
+          },
+          {
+            "file": "octo.js",
+            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+          },
+          {
+            "file": "headless.js",
+            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+          }
+        ],
+        "status": "incomplete",
+        "source_changed": false,
+        "diagnostic_timeout_ms": 3000,
+        "total_ms": 68.1,
+        "results": {
+          "ads_power": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.9,
+            "placeholder": false
+          },
+          "dolphin_anty": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.1,
+            "placeholder": true
+          },
+          "gologin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "multilogin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "octo": {
+            "value": false,
+            "error": null,
+            "duration_ms": 1,
+            "placeholder": false
+          },
+          "headless": {
+            "value": false,
+            "error": null,
+            "duration_ms": 1.1,
+            "placeholder": false
+          }
+        }
+      }
+    },
+    {
+      "schema_version": 1,
+      "context": {
+        "expected_product": "none",
+        "expected_headless": false,
+        "interaction": "automated",
+        "split": "discovery",
+        "os": "win32 10.0.26300",
+        "engine_version": "151.0.7922.34",
+        "launch_method": "chromium",
+        "framework": "playwright",
+        "framework_version": "1.62.1",
+        "profile_label": "fresh-context-3",
+        "repeat_index": 3,
+        "notes": "",
+        "session_policy": "new browser process and context",
+        "ground_truth_source": "launcher settings"
+      },
+      "observation": {
+        "schema_version": 1,
+        "captured_at": "2026-10-23T07:20:23.608Z",
+        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "detector_files": [
+          {
+            "file": "ads_power.js",
+            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+          },
+          {
+            "file": "dolphin_anty.js",
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
+          },
+          {
+            "file": "gologin.js",
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
+          },
+          {
+            "file": "multilogin.js",
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
+          },
+          {
+            "file": "octo.js",
+            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+          },
+          {
+            "file": "headless.js",
+            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+          }
+        ],
+        "status": "incomplete",
+        "source_changed": false,
+        "diagnostic_timeout_ms": 3000,
+        "total_ms": 68.8,
+        "results": {
+          "ads_power": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.8,
+            "placeholder": false
+          },
+          "dolphin_anty": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0.1,
+            "placeholder": true
+          },
+          "gologin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "multilogin": {
+            "value": false,
+            "error": null,
+            "duration_ms": 0,
+            "placeholder": true
+          },
+          "octo": {
+            "value": false,
+            "error": null,
+            "duration_ms": 1.1,
+            "placeholder": false
+          },
+          "headless": {
+            "value": false,
+            "error": null,
+            "duration_ms": 1.3,
+            "placeholder": false
+          }
+        }
+      }
+    }
+  ]
+}

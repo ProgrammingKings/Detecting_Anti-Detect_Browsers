@@ -37,8 +37,6 @@ window.detect_headless = async function () {
       // Linux / minimal / legacy headless: zero window frame insets (upstream Insets(0,0,0,0))
       // In headed browsers, window chrome (tab bar + address bar) ensures oh !== ih.
       // Zero insets outside fullscreen indicates headless execution.
-      // In genuine F11 fullscreen, iw === screen.width && ih === screen.height.
-      // Checking (iw < screen.width || ih < screen.height) excludes F11 fullscreen without touching navigator.webdriver.
       if (ow === iw && oh === ih && (iw < screen.width || ih < screen.height)) {
         return true;
       }
