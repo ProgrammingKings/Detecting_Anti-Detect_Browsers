@@ -22,31 +22,31 @@
       "observation": {
         "schema_version": 1,
         "captured_at": "2026-10-21T20:43:42.864Z",
-        "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "13adbd0ebf6ec3709deb30609bac1b56f391dd30e8b1744f93d9fc0839f76ed9"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
-            "sha256": "0bdd4ff993a83e125f5929b81537922c130ea12daf2dea33f3b799e59416da42"
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
           },
           {
             "file": "gologin.js",
-            "sha256": "ce7236d40aa06962a5c7d7bc592c9d2fad6135babeba9b9970e272f410801480"
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
           },
           {
             "file": "multilogin.js",
-            "sha256": "439db407ea5d0c66833a13a971923560a765709df01b7a75851e20436e89d51d"
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "9ee95275863224fda7812b15f3f22db7f8e39bdbac9d627e6f3d6a0e29095809"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",
@@ -114,31 +114,31 @@
       "observation": {
         "schema_version": 1,
         "captured_at": "2026-10-21T20:43:50.539Z",
-        "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "13adbd0ebf6ec3709deb30609bac1b56f391dd30e8b1744f93d9fc0839f76ed9"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
-            "sha256": "0bdd4ff993a83e125f5929b81537922c130ea12daf2dea33f3b799e59416da42"
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
           },
           {
             "file": "gologin.js",
-            "sha256": "ce7236d40aa06962a5c7d7bc592c9d2fad6135babeba9b9970e272f410801480"
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
           },
           {
             "file": "multilogin.js",
-            "sha256": "439db407ea5d0c66833a13a971923560a765709df01b7a75851e20436e89d51d"
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "9ee95275863224fda7812b15f3f22db7f8e39bdbac9d627e6f3d6a0e29095809"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",
@@ -206,31 +206,31 @@
       "observation": {
         "schema_version": 1,
         "captured_at": "2026-10-21T20:43:56.387Z",
-        "detector_set_id": "f86f8c23dcc3b155563c14c1d87939c37fc46ad008f44536c31cdc19cf677706",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "13adbd0ebf6ec3709deb30609bac1b56f391dd30e8b1744f93d9fc0839f76ed9"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
-            "sha256": "0bdd4ff993a83e125f5929b81537922c130ea12daf2dea33f3b799e59416da42"
+            "sha256": "e73f2a272eaaec3db6e37d39d58aa3ea2ce2146efd272c7b819d421a19889785"
           },
           {
             "file": "gologin.js",
-            "sha256": "ce7236d40aa06962a5c7d7bc592c9d2fad6135babeba9b9970e272f410801480"
+            "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
           },
           {
             "file": "multilogin.js",
-            "sha256": "439db407ea5d0c66833a13a971923560a765709df01b7a75851e20436e89d51d"
+            "sha256": "b98ed7ced999cc068f9e6266a44b7306a7e610b4b88df2e2f5ac9a4ae9173642"
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "9ee95275863224fda7812b15f3f22db7f8e39bdbac9d627e6f3d6a0e29095809"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",

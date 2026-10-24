@@ -8,7 +8,7 @@
         "expected_headless": false,
         "interaction": "automated",
         "split": "discovery",
-        "os": "win32 10.0.26300",
+        "os": "linux 7.0.0-38-generic",
         "engine_version": "153.0",
         "launch_method": "firefox",
         "framework": "playwright",
@@ -21,12 +21,12 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-23T07:20:48.126Z",
-        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "captured_at": "2026-10-24T11:03:18.718Z",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
@@ -42,22 +42,22 @@
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 122,
+        "total_ms": 1057,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 7,
+            "duration_ms": 0,
             "placeholder": false
           },
           "dolphin_anty": {
@@ -69,7 +69,7 @@
           "gologin": {
             "value": false,
             "error": null,
-            "duration_ms": 0,
+            "duration_ms": 2,
             "placeholder": true
           },
           "multilogin": {
@@ -87,7 +87,7 @@
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 1,
+            "duration_ms": 0,
             "placeholder": false
           }
         }
@@ -100,7 +100,7 @@
         "expected_headless": false,
         "interaction": "automated",
         "split": "discovery",
-        "os": "win32 10.0.26300",
+        "os": "linux 7.0.0-38-generic",
         "engine_version": "153.0",
         "launch_method": "firefox",
         "framework": "playwright",
@@ -113,12 +113,12 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-23T07:20:55.138Z",
-        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "captured_at": "2026-10-24T11:03:25.893Z",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
@@ -134,22 +134,22 @@
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 184,
+        "total_ms": 974,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 9,
+            "duration_ms": 0,
             "placeholder": false
           },
           "dolphin_anty": {
@@ -173,13 +173,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 1,
+            "duration_ms": 0,
             "placeholder": false
           },
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 0,
+            "duration_ms": 1,
             "placeholder": false
           }
         }
@@ -192,7 +192,7 @@
         "expected_headless": false,
         "interaction": "automated",
         "split": "discovery",
-        "os": "win32 10.0.26300",
+        "os": "linux 7.0.0-38-generic",
         "engine_version": "153.0",
         "launch_method": "firefox",
         "framework": "playwright",
@@ -205,12 +205,12 @@
       },
       "observation": {
         "schema_version": 1,
-        "captured_at": "2026-10-23T07:21:02.664Z",
-        "detector_set_id": "2022c0322c6af13897a2170452a5ad7a7b91081a68a6a59cc5c216aa5704de85",
+        "captured_at": "2026-10-24T11:03:33.017Z",
+        "detector_set_id": "eeb2f53dc765994737098d809aa81a347c87b0b15305b59504f6cc99681f6543",
         "detector_files": [
           {
             "file": "ads_power.js",
-            "sha256": "3b3cf5f26c45c8b7442bcc8dfaa073ca99500dd91dff9d397673eb13818d3d83"
+            "sha256": "72d35db3aaa61eca186328299ec26a7ed6b05caf5a0869368ed0222082571769"
           },
           {
             "file": "dolphin_anty.js",
@@ -226,22 +226,22 @@
           },
           {
             "file": "octo.js",
-            "sha256": "6a10cc03152bb0d085e1dfe6405d2b0d8ff7cdb3183b38d4c9a14898a561d69e"
+            "sha256": "3cf204623c6432b9ab7fee307f11d9721fcb52d5f3303608d2c8a1fd0dbe81f8"
           },
           {
             "file": "headless.js",
-            "sha256": "f5bfbda5f305adee06d455cfc287fa49224363e573da0a2492aebaca220f8d31"
+            "sha256": "317e51688d0e79dd2996d4daa571b45a1b6aad42c04fdc5bb1c745d542691369"
           }
         ],
         "status": "incomplete",
         "source_changed": false,
         "diagnostic_timeout_ms": 3000,
-        "total_ms": 1782,
+        "total_ms": 599,
         "results": {
           "ads_power": {
             "value": false,
             "error": null,
-            "duration_ms": 10,
+            "duration_ms": 0,
             "placeholder": false
           },
           "dolphin_anty": {
@@ -265,13 +265,13 @@
           "octo": {
             "value": false,
             "error": null,
-            "duration_ms": 1,
+            "duration_ms": 0,
             "placeholder": false
           },
           "headless": {
             "value": false,
             "error": null,
-            "duration_ms": 1,
+            "duration_ms": 0,
             "placeholder": false
           }
         }

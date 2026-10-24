@@ -41,15 +41,46 @@ window.detect_ads_power = async function () {
     }
 
     // -------------------------------------------------------------------------
-    // Probe 2: SunBrowser SpeechSynthesis Fake Voices Invariant (Chromium core)
+    // Probe 2: SunBrowser Bundled Extension Web-Accessible Resource Artifact
     // -------------------------------------------------------------------------
-    // AdsPower's StaticConfig hardcodes synthetic TTSEngines voices across all target OSs
-    // (Windows, macOS, Linux) where all injected voices strictly have localService: false.
-    // In genuine browsers, the host OS provides native voices that are strictly local:
-    // - Windows: Microsoft SAPI/OneCore voices are localService: true.
-    // - macOS: Apple system voices (Alex, Samantha, Victoria, Fred) are localService: true.
-    // - Linux: Genuine Chrome/Chromium has 0 voices (speechSynthesis.getVoices().length === 0).
-    // Genuine browsers never present a non-empty voice list where all voices are non-local.
+    // AdsPower injects extension gcaiimgaiohlnlflkjjmcohobkpbbnfi across all profiles,
+    // exposing dist/contentScripts/style.css to <all_urls>.
+    let hasAssistantExtension = false;
+    if (typeof document !== 'undefined' && document.createElement) {
+      const root = document.head || document.documentElement;
+      if (root) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'chrome-extension://gcaiimgaiohlnlflkjjmcohobkpbbnfi/dist/contentScripts/style.css';
+        hasAssistantExtension = await new Promise(resolve => {
+          let done = false;
+          const cleanup = (val) => {
+            if (done) return;
+            done = true;
+            link.onload = null;
+            link.onerror = null;
+            try { link.remove(); } catch (_) {}
+            resolve(val);
+          };
+          link.onload = () => cleanup(true);
+          link.onerror = () => cleanup(false);
+          root.appendChild(link);
+          setTimeout(() => cleanup(false), 20);
+        });
+      }
+    }
+    if (hasAssistantExtension) {
+      return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 3: SunBrowser SpeechSynthesis Fake Voices Invariant (Chromium core)
+    // -------------------------------------------------------------------------
+    // AdsPower's StaticConfig hardcodes synthetic TTSEngines voices across target OSs:
+    // - Windows target: Injects Microsoft voices (Microsoft Sapna/Shruti/Siti) with localService: false.
+    // - macOS target: Injects Apple system voices (Alex, Samantha, Victoria, Fred) with localService: false.
+    // - Linux target: Injects Google voices (Google Bahasa Indonesia, etc.) with localService: false.
+    // In genuine browsers, host OS voices are localService: true (Windows/macOS) or 0 voices on Linux.
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       let voices = window.speechSynthesis.getVoices();
       if (!voices.length) {
@@ -61,14 +92,19 @@ window.detect_ads_power = async function () {
             resolve();
           };
           window.speechSynthesis.onvoiceschanged = handler;
-          timer = setTimeout(handler, 350);
+          timer = setTimeout(handler, 15);
         });
         voices = window.speechSynthesis.getVoices();
       }
-      if (voices.length > 0) {
+      if (Array.isArray(voices) && voices.length > 0) {
         const hasFakeMsVoice = voices.some(v => v && v.name && v.name.startsWith('Microsoft') && v.localService === false);
         const hasFakeAppleVoice = voices.some(v => v && v.name && ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(v.name) && v.localService === false);
-        if (hasFakeMsVoice || hasFakeAppleVoice) {
+        const isLinux = typeof navigator !== 'undefined' && (
+          navigator.userAgentData?.platform === 'Linux' ||
+          navigator.platform === 'Linux x86_64'
+        );
+        const hasFakeLinuxVoice = isLinux && voices.some(v => v && v.name && (v.name === 'Google Bahasa Indonesia' || v.name.includes('Bahasa Indonesia')) && v.localService === false);
+        if (hasFakeMsVoice || hasFakeAppleVoice || hasFakeLinuxVoice) {
           return true;
         }
       }
@@ -79,3 +115,4 @@ window.detect_ads_power = async function () {
     return false;
   }
 };
+

@@ -15,13 +15,13 @@ window.detect_headless = async function () {
     const { outerWidth: ow, outerHeight: oh, innerWidth: iw, innerHeight: ih } = window;
     if (ow === 0 && oh === 0) return true;
 
-    const isFullscreen = Boolean(
+    const isDocumentFullscreen = Boolean(
       document.fullscreenElement ||
       document.webkitFullscreenElement ||
       window.matchMedia?.('(display-mode: fullscreen)')?.matches
     );
 
-    if (!isFullscreen && window.self === window.top) {
+    if (!isDocumentFullscreen && window.self === window.top) {
       const wDiff = ow - iw;
       const hDiff = oh - ih;
       const dpr = window.devicePixelRatio || 1;
@@ -34,10 +34,36 @@ window.detect_headless = async function () {
       if ((wDiff === 18 && hDiff === 96) || (rawWDiff === 18 && rawHDiff === 96)) return true;
       if ((wDiff === 26 && hDiff === 100) || (rawWDiff === 26 && rawHDiff === 100)) return true;
 
+      // Linux Chromium --headless=new & anti-detect offscreen synthetic window frame:
+      // Offscreen window managers synthesize topbar insets (87px or 121px) with zero horizontal borders,
+      // pinned at (0, 0).
+      // Headless can be launched with default bounds (<= 800x600), custom viewport (e.g. 1920x1080),
+      // or --start-maximized (matching screen/available dimensions without OS window-manager margin).
+      const isZeroOrigin = (window.screenX === 0 || window.screenLeft === 0) &&
+                           (window.screenY === 0 || window.screenTop === 0);
+      const isSyntheticTopBar = (hDiff === 87 || rawHDiff === 87 || hDiff === 121 || rawHDiff === 121);
+      const isHeadlessBounds = (ow <= 800 && oh <= 600) ||
+                               (ow >= 1920 && oh >= 1080) ||
+                               (ow > screen.availWidth || oh > screen.availHeight) ||
+                               ((ow === screen.width || ow === screen.availWidth) &&
+                                (oh === screen.height || oh === screen.availHeight));
+      if (ow === iw && isSyntheticTopBar && isZeroOrigin && isHeadlessBounds) {
+        return true;
+      }
+
       // Linux / minimal / legacy headless: zero window frame insets (upstream Insets(0,0,0,0))
       // In headed browsers, window chrome (tab bar + address bar) ensures oh !== ih.
-      // Zero insets outside fullscreen indicates headless execution.
-      if (ow === iw && oh === ih && (iw < screen.width || ih < screen.height)) {
+      // Zero insets outside genuine fullscreen indicates headless execution.
+      // In genuine F11 fullscreen, dimensions match physical screen (screen.width/height) from origin (0,0).
+      const isScreenFullscreen = Boolean(
+        (iw === screen.width || ow === screen.width) &&
+        (ih === screen.height || oh === screen.height) &&
+        (window.screenX === 0 || window.screenLeft === 0) &&
+        (window.screenY === 0 || window.screenTop === 0)
+      );
+      const isGenuineFullscreen = isDocumentFullscreen || isScreenFullscreen;
+
+      if (ow === iw && oh === ih && !isGenuineFullscreen) {
         return true;
       }
     }

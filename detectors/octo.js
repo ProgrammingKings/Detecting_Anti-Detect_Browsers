@@ -71,7 +71,30 @@ window.detect_octo = async function () {
         if (platform === 'macOS' && typeof platformVersion === 'string') {
           const major = parseInt(platformVersion.split('.')[0], 10);
           if (Number.isFinite(major) && major < 20) {
-            return true;
+            // Ensure it's not AdsPower's voice-spoofed profile:
+            let isAdsPowerVoices = false;
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+              let v = window.speechSynthesis.getVoices();
+              if (!v.length) {
+                await new Promise(resolve => {
+                  let timer = null;
+                  const handler = () => {
+                    if (timer) clearTimeout(timer);
+                    window.speechSynthesis.onvoiceschanged = null;
+                    resolve();
+                  };
+                  window.speechSynthesis.onvoiceschanged = handler;
+                  timer = setTimeout(handler, 250);
+                });
+                v = window.speechSynthesis.getVoices();
+              }
+              if (v.some(x => ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(x.name) && x.localService === false)) {
+                isAdsPowerVoices = true;
+              }
+            }
+            if (!isAdsPowerVoices) {
+              return true;
+            }
           }
         }
 
