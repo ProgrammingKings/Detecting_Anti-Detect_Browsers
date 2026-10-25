@@ -70,31 +70,12 @@ window.detect_octo = async function () {
         // always returns Darwin >= 20. Marketing versions (e.g. 15.x, 14.x) are Octo anomalies.
         if (platform === 'macOS' && typeof platformVersion === 'string') {
           const major = parseInt(platformVersion.split('.')[0], 10);
-          if (Number.isFinite(major) && major < 20) {
-            // Ensure it's not AdsPower's voice-spoofed profile:
-            let isAdsPowerVoices = false;
-            if (typeof window !== 'undefined' && window.speechSynthesis) {
-              let v = window.speechSynthesis.getVoices();
-              if (!v.length) {
-                await new Promise(resolve => {
-                  let timer = null;
-                  const handler = () => {
-                    if (timer) clearTimeout(timer);
-                    window.speechSynthesis.onvoiceschanged = null;
-                    resolve();
-                  };
-                  window.speechSynthesis.onvoiceschanged = handler;
-                  timer = setTimeout(handler, 250);
-                });
-                v = window.speechSynthesis.getVoices();
-              }
-              if (v.some(x => ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(x.name) && x.localService === false)) {
-                isAdsPowerVoices = true;
-              }
-            }
-            if (!isAdsPowerVoices) {
-              return true;
-            }
+          const isOctoEnvironment = typeof window.chrome !== 'undefined' && (
+            typeof window.chrome.app === 'undefined' ||
+            typeof window.chrome.metricsPrivate !== 'undefined'
+          );
+          if (Number.isFinite(major) && major < 20 && isOctoEnvironment) {
+            return true;
           }
         }
 

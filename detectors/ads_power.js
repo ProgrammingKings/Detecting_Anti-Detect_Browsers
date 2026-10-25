@@ -87,24 +87,31 @@ window.detect_ads_power = async function () {
         await new Promise(resolve => {
           let timer = null;
           const handler = () => {
-            if (timer) clearTimeout(timer);
-            window.speechSynthesis.onvoiceschanged = null;
-            resolve();
+            try {
+              if (timer) {
+                clearTimeout(timer);
+                timer = null;
+              }
+            } finally {
+              try {
+                window.speechSynthesis.removeEventListener('voiceschanged', handler);
+              } catch (_) {}
+              resolve();
+            }
           };
-          window.speechSynthesis.onvoiceschanged = handler;
-          timer = setTimeout(handler, 15);
+          try {
+            window.speechSynthesis.addEventListener('voiceschanged', handler);
+            timer = setTimeout(handler, 100);
+          } catch (_) {
+            handler();
+          }
         });
         voices = window.speechSynthesis.getVoices();
       }
       if (Array.isArray(voices) && voices.length > 0) {
         const hasFakeMsVoice = voices.some(v => v && v.name && v.name.startsWith('Microsoft') && v.localService === false);
         const hasFakeAppleVoice = voices.some(v => v && v.name && ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(v.name) && v.localService === false);
-        const isLinux = typeof navigator !== 'undefined' && (
-          navigator.userAgentData?.platform === 'Linux' ||
-          navigator.platform === 'Linux x86_64'
-        );
-        const hasFakeLinuxVoice = isLinux && voices.some(v => v && v.name && (v.name === 'Google Bahasa Indonesia' || v.name.includes('Bahasa Indonesia')) && v.localService === false);
-        if (hasFakeMsVoice || hasFakeAppleVoice || hasFakeLinuxVoice) {
+        if (hasFakeMsVoice || hasFakeAppleVoice) {
           return true;
         }
       }
