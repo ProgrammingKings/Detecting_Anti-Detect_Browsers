@@ -33,7 +33,7 @@ window.detect_ads_power = async function () {
       const hasChromePdfPlugin = typeof navigator !== 'undefined' && !!navigator.plugins &&
         (navigator.plugins.namedItem('Chrome PDF Viewer') !== null || navigator.plugins.namedItem('Chromium PDF Viewer') !== null);
 
-      if (claimsChromium || hasChromePdfPlugin) {
+      if (claimsChromium && hasChromePdfPlugin) {
         return true;
       }
       // Genuine Gecko (Firefox) is not SunBrowser (which is Chromium-based).
@@ -111,7 +111,10 @@ window.detect_ads_power = async function () {
       if (Array.isArray(voices) && voices.length > 0) {
         const hasFakeMsVoice = voices.some(v => v && v.name && v.name.startsWith('Microsoft') && v.localService === false);
         const hasFakeAppleVoice = voices.some(v => v && v.name && ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(v.name) && v.localService === false);
-        if (hasFakeMsVoice || hasFakeAppleVoice) {
+        const hasFakeLinuxVoice = voices.length === 19 &&
+          voices[0]?.name === 'Google Bahasa Indonesia' &&
+          voices[0]?.localService === false;
+        if (hasFakeMsVoice || hasFakeAppleVoice || hasFakeLinuxVoice) {
           return true;
         }
       }

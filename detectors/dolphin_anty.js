@@ -14,10 +14,11 @@
 //      along with "Google US English" and "Google Deutsch".
 // 2. Headless Invariant:
 //    Under Chromium's --headless=new mode, Zubre's voice pipeline initializes asynchronously
-//    via voiceschanged within 0.3-0.7ms, resolved via a <= 25ms bounded Promise.
+//    via voiceschanged within 0.3-0.7ms, resolved via a <= 100ms bounded Promise.
 // 3. Positive Runtime Environment Invariant:
 //    Dolphin maintains genuine Chromium chrome.app bindings (typeof chrome.app.isInstalled === 'boolean')
-//    without exposing Octium internal Mojo/metricsPrivate bindings.
+//    without exposing Octium internal Mojo/metricsPrivate bindings, maintaining standard non-empty brand
+//    arrays.
 window.detect_dolphin_anty = async function () {
   try {
     if (typeof window === 'undefined' || !window.speechSynthesis) {
@@ -57,10 +58,6 @@ window.detect_dolphin_anty = async function () {
     }
 
     // Invariant 1: Positive check on Dolphin's Zubre OS local voices template (localService: true)
-    // Dolphin C++ voice template ordering on platforms with host voices (22 voices):
-    // - Windows: David (0), Zira (1), Mark (2)
-    // - macOS: Samantha (0), Fred (1), Tom (2)
-    // On Linux (19 voices), host local voices are absent.
     if (voices.length === 22) {
       const isDolphinWinVoices = voices[0]?.name?.startsWith('Microsoft David') &&
                                  voices[1]?.name?.startsWith('Microsoft Zira') &&
@@ -82,8 +79,6 @@ window.detect_dolphin_anty = async function () {
     }
 
     // Invariant 2: Linux Zubre C++ Voice Template
-    // Dolphin's C++ voice pipeline arrays strictly begin with Deutsch (0) and US English (1).
-    // AdsPower's synthetic voice table alphabetically sorts voices (starting with Bahasa Indonesia).
     if (voices.length === 19) {
       const isDolphinLinux = voices[0]?.name === 'Google Deutsch' &&
                              voices[1]?.name === 'Google US English';
@@ -107,7 +102,7 @@ window.detect_dolphin_anty = async function () {
       return false;
     }
 
-    // Invariant 3: Positive Chromium chrome.app environment verification
+    // Invariant 4: Positive Chromium chrome.app environment verification
     const hasChromeApp = typeof window.chrome !== 'undefined' &&
                          window.chrome !== null &&
                          typeof window.chrome.app === 'object' &&
@@ -116,6 +111,15 @@ window.detect_dolphin_anty = async function () {
 
     if (!hasChromeApp) {
       return false;
+    }
+
+    // Invariant 5: Standard brand integrity verification
+    // Genuine Dolphin Anty maintains valid non-empty W3C brand lists.
+    if (typeof navigator !== 'undefined' && navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+      const hasEmptyBrand = navigator.userAgentData.brands.some(b => !b.brand || typeof b.brand !== 'string' || b.brand.trim() === '');
+      if (hasEmptyBrand) {
+        return false;
+      }
     }
 
     return true;

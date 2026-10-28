@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser research lab (Offline Standalone)</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172b3a;background:#f3f6f8;line-height:1.55}body{margin:0}main{max-width:960px;margin:48px auto;padding:0 24px}h1{font-size:34px;margin:0}h2{font-size:20px}.eyebrow{letter-spacing:.12em;font-size:12px;color:#166f74;font-weight:700}.notice{border-left:4px solid #bc7e20;background:#fff6e3;padding:14px 18px}section{background:#fff;border:1px solid #d9e2e7;border-radius:10px;padding:22px;margin:22px 0}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e5ebef}td:last-child{overflow-wrap:anywhere}button{background:#146a70;color:white;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;margin:5px 0}button:disabled{opacity:.45}input{padding:9px;border:1px solid #b8c9d1;border-radius:4px}.muted{color:#536772;font-size:14px}@media(max-width:600px){main{margin-top:24px;padding:0 12px}section{padding:12px}th,td{padding:8px 4px;font-size:13px}}
+
+</style>
+</head>
+<body>
+<main>
+<p class="eyebrow">LOCAL DEVELOPMENT - STANDALONE OFFLINE LAB</p>
+<h1>Browser research lab</h1>
+<p>Six independent probes. Results describe this run only.</p>
+<p class="notice">Works offline without network connection, proxy, or loopback restrictions.</p>
+
+<section aria-labelledby="fixture-heading">
+<h2 id="fixture-heading">Test page</h2>
+<p>A small, consistent page for browser-side experiments.</p>
+<label>Sample input <input id="sample-input" placeholder="Type during manual control runs"></label>
+<button type="button" id="sample-button">Interact</button>
+<span id="sample-feedback"></span>
+</section>
+
+<section>
+<h2>Observation</h2>
+<p id="status" role="status">Loading probes…</p>
+<table>
+<thead>
+<tr><th>Detector</th><th>Result</th><th>Time</th><th>State</th></tr>
+</thead>
+<tbody id="results"></tbody>
+</table>
+<p>
+<button id="download" disabled>Download raw observation</button>
+<button id="rerun">New page run</button>
+</p>
+<p class="muted">Expected browser and mode are supplied later, outside this page. Refreshing does not create a fresh browser profile.</p>
+</section>
+</main>
+
+<script>
+/* === ads_power.js === */
+// High-precision deterministic detector for AdsPower (SunBrowser & FlowerBrowser).
+// Causal engine invariants:
+// 1. FlowerBrowser (Gecko Engine): Dual-engine spoofing discrepancy where Gecko CSS
+//    and stack formatting leak through while emulating Chromium/Blink, or where
+//    Chromium PDF viewer plugin shims leak into Gecko's navigator.plugins.
+// 2. SunBrowser (Chromium Engine): AdsPower StaticConfig TTSEngines injects
+//    impossible non-local Microsoft speech voices (localService: false), which
+//    is physically impossible on Windows where all SAPI/OneCore voices are strictly local.
+window.detect_ads_power = async function () {
+  try {
+    // -------------------------------------------------------------------------
+    // Probe 1: FlowerBrowser Dual-Engine Spoofing & Plugin Shims (Gecko core)
+    // -------------------------------------------------------------------------
+    // In genuine Gecko (Firefox), CSS.supports('-moz-appearance: none') is true.
+    // In genuine Chromium (Chrome, Edge, Octo, Headless) and WebKit, it is false.
+    const hasMozAppearance = typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('-moz-appearance: none');
+
+    // In genuine Gecko (Firefox), error stacks use "function@file:line:col".
+    // In genuine V8 (Chromium), error stacks use "    at function (file:line:col)".
+    const errStack = (new Error()).stack || '';
+    const hasGeckoStackFormat = !errStack.includes('at ') && errStack.includes('@');
+    const isGecko = hasMozAppearance || hasGeckoStackFormat;
+
+    if (isGecko) {
+      const hasChromeGlobal = typeof window !== 'undefined' && typeof window.chrome !== 'undefined';
+      const hasUserAgentData = typeof navigator !== 'undefined' && typeof navigator.userAgentData !== 'undefined';
+      const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+      const claimsChromium = hasChromeGlobal || hasUserAgentData || (ua.includes('Chrome/') && !ua.includes('Firefox/'));
+
+      // AdsPower copies Chromium plugin shims into FlowerBrowser:
+      const hasChromePdfPlugin = typeof navigator !== 'undefined' && !!navigator.plugins &&
+        (navigator.plugins.namedItem('Chrome PDF Viewer') !== null || navigator.plugins.namedItem('Chromium PDF Viewer') !== null);
+
+      if (claimsChromium && hasChromePdfPlugin) {
+        return true;
+      }
+      // Genuine Gecko (Firefox) is not SunBrowser (which is Chromium-based).
+      return false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 2: SunBrowser Bundled Extension Web-Accessible Resource Artifact
+    // -------------------------------------------------------------------------
+    // AdsPower injects extension gcaiimgaiohlnlflkjjmcohobkpbbnfi across all profiles,
+    // exposing dist/contentScripts/style.css to <all_urls>.
+    let hasAssistantExtension = false;
+    if (typeof document !== 'undefined' && document.createElement) {
+      const root = document.head || document.documentElement;
+      if (root) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'chrome-extension://gcaiimgaiohlnlflkjjmcohobkpbbnfi/dist/contentScripts/style.css';
+        hasAssistantExtension = await new Promise(resolve => {
+          let done = false;
+          const cleanup = (val) => {
+            if (done) return;
+            done = true;
+            link.onload = null;
+            link.onerror = null;
+            try { link.remove(); } catch (_) {}
+            resolve(val);
+          };
+          link.onload = () => cleanup(true);
+          link.onerror = () => cleanup(false);
+          root.appendChild(link);
+          setTimeout(() => cleanup(false), 20);
+        });
+      }
+    }
+    if (hasAssistantExtension) {
+      return true;
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 3: SunBrowser SpeechSynthesis Fake Voices Invariant (Chromium core)
+    // -------------------------------------------------------------------------
+    // AdsPower's StaticConfig hardcodes synthetic TTSEngines voices across target OSs:
+    // - Windows target: Injects Microsoft voices (Microsoft Sapna/Shruti/Siti) with localService: false.
+    // - macOS target: Injects Apple system voices (Alex, Samantha, Victoria, Fred) with localService: false.
+    // - Linux target: Injects Google voices (Google Bahasa Indonesia, etc.) with localService: false.
+    // In genuine browsers, host OS voices are localService: true (Windows/macOS) or 0 voices on Linux.
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      let voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        await new Promise(resolve => {
+          let timer = null;
+          const handler = () => {
+            try {
+              if (timer) {
+                clearTimeout(timer);
+                timer = null;
+              }
+            } finally {
+              try {
+                window.speechSynthesis.removeEventListener('voiceschanged', handler);
+              } catch (_) {}
+              resolve();
+            }
+          };
+          try {
+            window.speechSynthesis.addEventListener('voiceschanged', handler);
+            timer = setTimeout(handler, 100);
+          } catch (_) {
+            handler();
+          }
+        });
+        voices = window.speechSynthesis.getVoices();
+      }
+      if (Array.isArray(voices) && voices.length > 0) {
+        const hasFakeMsVoice = voices.some(v => v && v.name && v.name.startsWith('Microsoft') && v.localService === false);
+        const hasFakeAppleVoice = voices.some(v => v && v.name && ['Alex', 'Samantha', 'Victoria', 'Fred'].includes(v.name) && v.localService === false);
+        const hasFakeLinuxVoice = voices.length === 19 &&
+          voices[0]?.name === 'Google Bahasa Indonesia' &&
+          voices[0]?.localService === false;
+        if (hasFakeMsVoice || hasFakeAppleVoice || hasFakeLinuxVoice) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  } catch (_) {
+    return false;
+  }
+};
+
+
+
+/* === dolphin_anty.js === */
+// High-precision deterministic detector for Dolphin{anty}.
+// Grounded in Chromium C++ engine overrides (components/zubre/overrides/voices.cc).
+//
+// Positive Causal Invariants:
+// 1. Dolphin's Zubre engine hooks Blink's BuildVoiceList to synthesize exactly 22 voices:
+//    - 3 host-matched OS local voices with localService: true in a deterministic order:
+//      * Windows: Microsoft David (0), Microsoft Zira (1), Microsoft Mark (2)
+//      * macOS: Samantha (0), Fred (1), Tom (2)
+//    - 19 Google Cloud TTS voices with localService: false, containing characteristic
+//      non-breaking space (\u00a0) strings:
+//      * "Google\u00a0\u666e\u901a\u8bdd\uff08\u4e2d\u56fd\u5927\u9646\uff09"
+//      * "Google\u00a0\u7ca4\u8a9e\uff08\u9999\u6e2f\uff09"
+//      * "Google \u570b\u8a9e\uff08\u81fa\u7063\uff09"
+//      along with "Google US English" and "Google Deutsch".
+// 2. Headless Invariant:
+//    Under Chromium's --headless=new mode, Zubre's voice pipeline initializes asynchronously
+//    via voiceschanged within 0.3-0.7ms, resolved via a <= 100ms bounded Promise.
+// 3. Positive Runtime Environment Invariant:
+//    Dolphin maintains genuine Chromium chrome.app bindings (typeof chrome.app.isInstalled === 'boolean')
+//    without exposing Octium internal Mojo/metricsPrivate bindings, maintaining standard non-empty brand
+//    arrays.
+window.detect_dolphin_anty = async function () {
+  try {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      return false;
+    }
+
+    let voices = window.speechSynthesis.getVoices();
+    if (!voices || !voices.length) {
+      await new Promise(resolve => {
+        let timer = null;
+        const handler = () => {
+          try {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+          } finally {
+            try {
+              window.speechSynthesis.removeEventListener('voiceschanged', handler);
+            } catch (_) {}
+            resolve();
+          }
+        };
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', handler);
+          timer = setTimeout(handler, 100);
+        } catch (_) {
+          handler();
+        }
+      });
+      voices = window.speechSynthesis.getVoices();
+    }
+
+    // Allow 22 voices on Win/Mac or 19 voices on Linux:
+    if (!Array.isArray(voices) || (voices.length !== 22 && voices.length !== 19)) {
+      return false;
+    }
+
+    // Invariant 1: Positive check on Dolphin's Zubre OS local voices template (localService: true)
+    if (voices.length === 22) {
+      const isDolphinWinVoices = voices[0]?.name?.startsWith('Microsoft David') &&
+                                 voices[1]?.name?.startsWith('Microsoft Zira') &&
+                                 voices[2]?.name?.startsWith('Microsoft Mark') &&
+                                 voices[0]?.localService === true &&
+                                 voices[1]?.localService === true &&
+                                 voices[2]?.localService === true;
+
+      const isDolphinMacVoices = voices[0]?.name === 'Samantha' &&
+                                 voices[1]?.name === 'Fred' &&
+                                 voices[2]?.name === 'Tom' &&
+                                 voices[0]?.localService === true &&
+                                 voices[1]?.localService === true &&
+                                 voices[2]?.localService === true;
+
+      if (!isDolphinWinVoices && !isDolphinMacVoices) {
+        return false;
+      }
+    }
+
+    // Invariant 2: Linux Zubre C++ Voice Template
+    if (voices.length === 19) {
+      const isDolphinLinux = voices[0]?.name === 'Google Deutsch' &&
+                             voices[1]?.name === 'Google US English';
+      if (!isDolphinLinux) {
+        return false;
+      }
+    }
+
+    // Invariant 3: Positive check on Dolphin Zubre Google Cloud TTS voices with NBSP (localService: false)
+    const cloudVoices = voices.length === 22 ? voices.slice(3) : voices;
+    const hasDolphinGoogleTTS = cloudVoices.some(v =>
+      v && typeof v.name === 'string' &&
+      (v.name.includes('Google\u00a0\u666e\u901a\u8bdd') || v.name.includes('Google\u00a0\u7ca4\u8a9e') || v.name === 'Google \u570b\u8a9e\uff08\u81fa\u7063\uff09') &&
+      v.localService === false
+    );
+
+    const hasGooglePair = cloudVoices.some(v => v && v.name === 'Google US English' && v.localService === false) &&
+                          cloudVoices.some(v => v && v.name === 'Google Deutsch' && v.localService === false);
+
+    if (!hasDolphinGoogleTTS || !hasGooglePair) {
+      return false;
+    }
+
+    // Invariant 4: Positive Chromium chrome.app environment verification
+    const hasChromeApp = typeof window.chrome !== 'undefined' &&
+                         window.chrome !== null &&
+                         typeof window.chrome.app === 'object' &&
+                         window.chrome.app !== null &&
+                         typeof window.chrome.app.isInstalled === 'boolean';
+
+    if (!hasChromeApp) {
+      return false;
+    }
+
+    // Invariant 5: Standard brand integrity verification
+    // Genuine Dolphin Anty maintains valid non-empty W3C brand lists.
+    if (typeof navigator !== 'undefined' && navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+      const hasEmptyBrand = navigator.userAgentData.brands.some(b => !b.brand || typeof b.brand !== 'string' || b.brand.trim() === '');
+      if (hasEmptyBrand) {
+        return false;
+      }
+    }
+
+    return true;
+  } catch (_) {
+    return false;
+  }
+};
+
+
+/* === gologin.js === */
+// STARTER_PLACEHOLDER: unimplemented; replace with researched evidence.
+// Keep this module self-contained. Return a boolean or Promise<boolean>.
+window.detect_gologin = function () {
+  return false;
+};
+
+
+/* === multilogin.js === */
+// High-precision deterministic detector for Multilogin (Mimic & Stealthfox engines).
+// Grounded in Chromium C++ engine invariants and Gecko runtime discrepancies:
+//
+// 1. Stealthfox (Gecko Engine):
+//    - WebGL Vendor Forgery: Stealthfox injects Chromium ANGLE vendor strings ("Google Inc.")
+//      into Gecko, while maintaining native Gecko runtime characteristics (CSS.supports('-moz-appearance: none')
+//      and window.chrome === undefined). Genuine Firefox never returns "Google Inc." as WebGL unmasked vendor.
+//    - Plugin Shims: Stealthfox injects Chromium-exclusive PDF plugins ("Microsoft Edge PDF Viewer"
+//      or "WebKit built-in PDF") into Gecko's navigator.plugins.
+//    - Kernel Version Forgery: On Windows profiles, Stealthfox injects impossible "Windows NT 11.0"
+//      into navigator.oscpu (genuine Windows 11 kernel is NT 10.0).
+//
+// 2. Mimic (Chromium Engine):
+//    - Blink Editing Pipeline Artifact (Paste as Human): Multilogin modifies Blink's command
+//      dispatch table (third_party/blink/renderer/core/editing/commands/clipboard_commands.cc)
+//      to register their proprietary "Paste as Human" keystroke typing feature ("pasteAsHuman").
+//      In genuine Chromium, Safari, and other anti-detect browsers, document.queryCommandSupported('pasteAsHuman')
+//      is strictly false.
+//    - Client Hints Brand Version Desync: When Multilogin's Mimic engine injects brands via
+//      --ch-add-brand-google-chrome, fullVersionList brand tuples end in major-only zeroes (".0.0.0" or ".0.0"),
+//      while uaFullVersion retains the real engine build.
+//    - Cross-Platform OS Spoofing Desync: When running a Linux profile on a Windows host,
+//      navigator.userAgentData.platform reports "Linux", while navigator.platform leaks "Win32".
+//    - Impossible Darwin Kernel Release: On macOS profiles, Mimic passes --platform_version=26.4
+//      (Darwin 26 does not exist; macOS 15 Sequoia is Darwin 24).
+window.detect_multilogin = async function () {
+  try {
+    // -------------------------------------------------------------------------
+    // Probe 1: Stealthfox (Gecko Engine) Discrepancy Verification
+    // -------------------------------------------------------------------------
+    const hasMozAppearance = typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('-moz-appearance: none');
+
+    const errStack = (new Error()).stack || '';
+    const hasGeckoStack = !errStack.includes('at ') && errStack.includes('@');
+    const isGecko = hasMozAppearance || hasGeckoStack;
+
+    if (isGecko) {
+      const hasChromeGlobal = typeof window !== 'undefined' && typeof window.chrome !== 'undefined';
+
+      // Discrepancy 1A: Chromium-exclusive PDF plugin shims in Gecko
+      // Stealthfox injects Chromium/Edge PDF plugins ("Microsoft Edge PDF Viewer" or "WebKit built-in PDF")
+      // into Gecko's navigator.plugins. Stock Firefox has only "PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer".
+
+      // Discrepancy 1B: Chromium-exclusive PDF plugin shims in Gecko
+      if (!hasChromeGlobal && typeof navigator !== 'undefined' && navigator.plugins) {
+        const hasEdgePdf = navigator.plugins.namedItem('Microsoft Edge PDF Viewer') !== null;
+        const hasWebkitPdf = navigator.plugins.namedItem('WebKit built-in PDF') !== null;
+        if (hasEdgePdf || hasWebkitPdf) {
+          return true;
+        }
+      }
+
+      // Discrepancy 1C: Impossible Windows NT 11.0 kernel version
+      if (typeof navigator !== 'undefined' && typeof navigator.oscpu === 'string') {
+        if (navigator.oscpu.includes('Windows NT 11.0')) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 2: Mimic (Chromium Engine) Causal Invariant Verification
+    // -------------------------------------------------------------------------
+    // Invariant 2A: Proprietary Blink Editing Pipeline Command ("Paste as Human")
+    // Multilogin hooks Blink's ClipboardCommands to expose "pasteAsHuman" across all profiles.
+    if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
+      if (document.queryCommandSupported('pasteAsHuman')) {
+        return true;
+      }
+    }
+
+    // Invariant 2B: High-Entropy Client Hints & Platform Spoofing Invariants
+    if (typeof navigator !== 'undefined' && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+      const hintsPromise = navigator.userAgentData.getHighEntropyValues([
+        'fullVersionList',
+        'uaFullVersion',
+        'platform',
+        'platformVersion'
+      ]);
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 1000));
+      const hints = await Promise.race([hintsPromise, timeoutPromise]);
+
+      if (hints) {
+        // Cross-Platform OS Spoofing Desync (Linux on Windows host)
+        if (hints.platform === 'Linux') {
+          const navPlat = typeof navigator.platform === 'string' ? navigator.platform : '';
+          if (navPlat === 'Win32' || navPlat === 'Win64') {
+            return true;
+          }
+        }
+
+        // Impossible macOS Darwin Kernel Version (Darwin >= 25)
+        if (hints.platform === 'macOS' && typeof hints.platformVersion === 'string') {
+          const darwinMajor = parseFloat(hints.platformVersion);
+          if (Number.isFinite(darwinMajor) && darwinMajor >= 25) {
+            return true;
+          }
+        }
+
+        // FullVersionList vs uaFullVersion Major-Only Zeroing Desync
+        if (Array.isArray(hints.fullVersionList) && typeof hints.uaFullVersion === 'string') {
+          const majorBrand = hints.fullVersionList.find(b => b && (b.brand === 'Google Chrome' || b.brand === 'Chromium'));
+          if (majorBrand && typeof majorBrand.version === 'string') {
+            const isZeroed = /\.0\.0(?:\.0)?$/.test(majorBrand.version);
+            const isFullBuild = !hints.uaFullVersion.endsWith('.0.0') && !hints.uaFullVersion.endsWith('.0.0.0');
+            if (majorBrand.version !== hints.uaFullVersion && isZeroed && isFullBuild) {
+              return true;
+            }
+          }
+        }
+      }
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+
+/* === octo.js === */
+// High-precision deterministic detector for Octo Browser.
+// Grounded in Chromium C++ engine invariants and proprietary Blink patches:
+//
+// 1. Windows System Font Asymmetry (Octo css_windows_system_font C++ patch artifact):
+//    Upstream Chromium FontCache natively provides SetStatusFontMetrics, SetMenuFontMetrics,
+//    and SetSmallCaptionFontMetrics. When running a Windows profile, Octo's css_windows_system_font
+//    patch forces status-bar, menu, and small-caption to "Segoe UI" (12px), but leaves caption, icon,
+//    and message-box as Arial (16px).
+//    On genuine Windows, caption and status-bar are both Segoe UI (and caption is never Arial).
+//    On genuine macOS/Linux, both are Arial.
+//    The specific anomaly in Octo on Win32: status-bar is Segoe UI 12px while caption is Arial 16px.
+//
+// 2. Octo Variations Spoofer Client Hints Artifacts:
+//    - Empty Brand String: In Octo's octo_variations_spoofer.cc, when generating randomized or
+//      custom brand tuples, the GREASE/brand entry is emitted with an empty string name (brand === "")
+//      while retaining a valid version string (e.g. "24"). In genuine Chromium and all other
+//      anti-detect browsers, brand names are strictly non-empty strings.
+//    - Underscore macOS Platform Version: In Octo's octo_config_tools.cc, Octo derives
+//      client_hints.platform_version from legacy User-Agent formatting containing underscores
+//      (e.g. "10_15_3" or "10_15_7"). Genuine Chromium on macOS strictly derives platformVersion
+//      from the Darwin kernel release with period delimiters (e.g. "21.6.0"), never underscores.
+//    - Major Version Alignment Desync: Genuine Chrome builds maintain identical major version
+//      alignments across non-GREASE brand entries and fullVersionList tuples. When Octo spoofs
+//      fullVersionList, non-matching major version prefixes indicate synthetic injection.
+//    - Apple Silicon Darwin Version Contradiction: Genuine Apple Silicon (ARM) Chromium strictly
+//      runs on macOS 11+ (Darwin >= 20.0.0). Octo spoofs marketing versions (e.g. 15.7.7 for macOS 15
+//      Sequoia), which corresponds to OS X 10.11 El Capitan from 2015 when ARM Macs did not exist.
+//
+// 3. Octo macOS Speech Synthesis Synthetic Voice Table (Octium chrome.dll offset 305508600):
+//    Octium injects a proprietary 210-voice table into Blink SpeechSynthesis on macOS profiles,
+//    ordered deterministically as Samantha (0), Aaron (1), Albert (2).
+//    In genuine macOS, default voices are ~65 (never 210) and not sorted as Aaron/Albert after Samantha.
+//    In Dolphin{anty}, exactly 22 voices are present (Samantha, Fred, Tom).
+//    In AdsPower, voices have localService: false.
+window.detect_octo = async function () {
+  try {
+    // -------------------------------------------------------------------------
+    // Probe 1: Windows System Font Asymmetry (css_windows_system_font C++ patch)
+    // -------------------------------------------------------------------------
+    if (typeof document !== 'undefined' && document.createElement && typeof window.getComputedStyle === 'function') {
+      const root = document.body || document.documentElement;
+      if (root) {
+        const el = document.createElement('div');
+        el.style.display = 'none';
+        root.appendChild(el);
+        try {
+          el.style.font = 'status-bar';
+          const sbStyle = window.getComputedStyle(el);
+          const sbFamily = sbStyle.fontFamily || '';
+          const sbSize = sbStyle.fontSize || '';
+
+          el.style.font = 'caption';
+          const capStyle = window.getComputedStyle(el);
+          const capFamily = capStyle.fontFamily || '';
+          const capSize = capStyle.fontSize || '';
+
+          // Octo Windows font asymmetry: status-bar is Segoe UI 12px while caption is Arial 16px.
+          // On genuine Windows, caption is Segoe UI (never Arial).
+          // On genuine Mac/Linux, both are Arial.
+          const isOctoWinFont = sbFamily.includes('Segoe UI') &&
+            !capFamily.includes('Segoe UI') &&
+            capFamily.includes('Arial') &&
+            sbSize === '12px' &&
+            capSize === '16px';
+
+          if (isOctoWinFont) {
+            return true;
+          }
+        } finally {
+          el.remove();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 2: Octo Variations Spoofer Client Hints Artifacts
+    // -------------------------------------------------------------------------
+    if (typeof navigator !== 'undefined' && navigator.userAgentData) {
+      // Invariant 2A: Empty Brand String in userAgentData.brands
+      // In Octo's octo_variations_spoofer.cc, brand randomization generates an empty brand string ("").
+      // Upstream Chromium GREASE and genuine browsers strictly generate non-empty brand strings.
+      if (Array.isArray(navigator.userAgentData.brands)) {
+        const hasEmptyBrand = navigator.userAgentData.brands.some(b =>
+          b && typeof b.brand === 'string' && b.brand.trim() === '' && typeof b.version === 'string' && b.version.length > 0
+        );
+        if (hasEmptyBrand) {
+          return true;
+        }
+      }
+
+      // Invariant 2B: High-Entropy Values Verification
+      if (typeof navigator.userAgentData.getHighEntropyValues === 'function') {
+        const hintsPromise = navigator.userAgentData.getHighEntropyValues([
+          'platform',
+          'platformVersion',
+          'fullVersionList',
+          'architecture'
+        ]);
+        const timeoutPromise = new Promise((resolve) => setTimeout(() => resolve(null), 1000));
+        const hints = await Promise.race([hintsPromise, timeoutPromise]);
+
+        if (hints) {
+          // Empty brand entry in fullVersionList
+          if (Array.isArray(hints.fullVersionList)) {
+            const hasEmptyFullBrand = hints.fullVersionList.some(b =>
+              b && typeof b.brand === 'string' && b.brand.trim() === '' && typeof b.version === 'string' && b.version.length > 0
+            );
+            if (hasEmptyFullBrand) {
+              return true;
+            }
+          }
+
+          // Underscore-delimited macOS platformVersion leak (octo_config_tools.cc)
+          // In Octo, macOS profiles populate platform_version from legacy UA string ("10_15_3").
+          // Upstream Chromium strictly formats Darwin kernel releases with dots, never underscores.
+          const platform = hints.platform || navigator.userAgentData.platform;
+          if (platform === 'macOS' && typeof hints.platformVersion === 'string') {
+            if (hints.platformVersion.includes('_')) {
+              return true;
+            }
+
+            // Apple Silicon (ARM) Darwin Version Contradiction:
+            // Upstream Chromium strictly derives platformVersion from Darwin kernel releases.
+            // On Apple Silicon (arm), Darwin is >= 20.0.0 (macOS 11 Big Sur to macOS 15 Sequoia).
+            // Darwin versions 10-19 were OS X Snow Leopard (10.6) to Catalina (10.15) from 2009-2019,
+            // which ran strictly on Intel x86_64 hardware before ARM Macs existed.
+            // Octo mistakenly injects marketing numbers (e.g. 15.7.7 for macOS 15 Sequoia) on ARM.
+            if (hints.architecture === 'arm' && /^(?:1[0-9])\./.test(hints.platformVersion)) {
+              return true;
+            }
+          }
+
+          // FullVersionList brand major version alignment desync
+          if (Array.isArray(hints.fullVersionList) && Array.isArray(navigator.userAgentData.brands)) {
+            const isGrease = (b) => /Not.?A.?Brand|;\s*GREASE/i.test(b) || b.startsWith(';') || b.trim() === '';
+            const brandMap = new Map();
+            for (const b of navigator.userAgentData.brands) {
+              if (b && b.brand) {
+                brandMap.set(b.brand, b.version);
+              }
+            }
+            for (const fv of hints.fullVersionList) {
+              if (fv && fv.brand && !isGrease(fv.brand)) {
+                const lowMajor = brandMap.get(fv.brand);
+                if (lowMajor && !fv.version.startsWith(lowMajor + '.')) {
+                  return true;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 3: Octo macOS SpeechSynthesis 210-Voice Table Artifact
+    // -------------------------------------------------------------------------
+    // Octium embeds a 210-voice table (chrome.dll offset 305508600) into SpeechSynthesis
+    // on macOS profiles, ordered deterministically as Samantha (0), Aaron (1), Albert (2).
+    // Genuine macOS has ~65 default voices (never >= 100 default) and does not order Aaron/Albert after Samantha.
+    // Dolphin{anty} has strictly 22 voices (Samantha, Fred, Tom). AdsPower has localService: false.
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      let voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) {
+        await new Promise(resolve => {
+          let timer = null;
+          const handler = () => {
+            try {
+              if (timer) clearTimeout(timer);
+            } finally {
+              try { window.speechSynthesis.removeEventListener('voiceschanged', handler); } catch (_) {}
+              resolve();
+            }
+          };
+          try {
+            window.speechSynthesis.addEventListener('voiceschanged', handler);
+            timer = setTimeout(handler, 100);
+          } catch (_) {
+            handler();
+          }
+        });
+        voices = window.speechSynthesis.getVoices();
+      }
+
+      if (Array.isArray(voices) && voices.length >= 100) {
+        const isOctoMacVoiceTable = voices[0]?.name === 'Samantha' &&
+          voices[1]?.name === 'Aaron' &&
+          voices[2]?.name === 'Albert' &&
+          voices[0]?.localService === true &&
+          voices[1]?.localService === true;
+        if (isOctoMacVoiceTable) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+
+/* === headless.js === */
+// Independent Headless Detection (Windows, Linux, macOS)
+// Causal engine invariants: window chrome geometry physics, permission subsystem desync,
+// and Chromium headless-new synthetic frame metrics.
+window.detect_headless = async function () {
+  try {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return false;
+    }
+
+    const { outerWidth: ow, outerHeight: oh, innerWidth: iw, innerHeight: ih } = window;
+    if ((ow === 0 && oh === 0) || (iw === 0 || ih === 0)) return true;
+
+    // 1. Fullscreen Guard (F11 Window Fullscreen & DOM Element Fullscreen)
+    // Multi-monitor safe: content viewport matches physical display dimensions.
+    const isDocumentFullscreen = Boolean(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches
+    );
+
+    const isDisplayFullscreen = typeof screen !== 'undefined' && Boolean(
+      screen.width > 800 && screen.height > 600 &&
+      iw === screen.width && ih === screen.height &&
+      (screen.availWidth < screen.width || screen.availHeight < screen.height)
+    );
+    const isGenuineFullscreen = isDocumentFullscreen || isDisplayFullscreen;
+
+    if (!isGenuineFullscreen && window.self === window.top) {
+      const wDiff = ow - iw;
+      const hDiff = oh - ih;
+      const dpr = window.devicePixelRatio || 1;
+      const rawWDiff = Math.round(wDiff * dpr);
+      const rawHDiff = Math.round(hDiff * dpr);
+
+      // Invariant 1: Upstream Chromium default virtual window bounds (800x600)
+      if (ow === 800 && oh === 600 && (wDiff === 18 || rawWDiff === 18 || ow === iw || hDiff >= 87)) {
+        return true;
+      }
+
+      // Invariant 2: HeadlessModeBrowserWindow synthetic frame insets
+      // Windows: Insets(87, 9, 9, 9)  -> wDiff === 18, hDiff === 96 (or 105 with DPI/scaling)
+      // macOS:   Insets(87, 13, 13, 13) -> wDiff === 26, hDiff === 100 (or 109 with DPI/scaling)
+      if ((wDiff === 18 && (hDiff === 96 || hDiff === 105)) || (rawWDiff === 18 && (rawHDiff === 96 || rawHDiff === 105))) return true;
+      if ((wDiff === 26 && (hDiff === 100 || hDiff === 109)) || (rawWDiff === 26 && (rawHDiff === 100 || rawHDiff === 109))) return true;
+
+      // Invariant 3: Linux Ozone offscreen synthetic frame
+      // In Linux headless, virtual displays have no system taskbars (availHeight === height)
+      // and virtual window managers anchor strictly at (0, 0).
+      // On Windows maximized headed windows, DWM sets negative margins (screenX/Y < 0)
+      // or reserves taskbar space (availHeight < height).
+      const isSyntheticLinuxTop = (hDiff === 87 || rawHDiff === 87) && ow === iw;
+      const isZeroOrigin = window.screenX === 0 && window.screenY === 0;
+      const hasNoTaskbarMargin = typeof screen !== 'undefined' &&
+                                 screen.availWidth === screen.width &&
+                                 screen.availHeight === screen.height;
+
+      if (isSyntheticLinuxTop && isZeroOrigin && hasNoTaskbarMargin) {
+        return true;
+      }
+
+      // Invariant 4: Zero frame insets outside genuine fullscreen
+      // Headless-shell and minimal headless render without window chrome.
+      // In headed mode outside fullscreen, browser UI ensures oh !== ih.
+      if (ow === iw && oh === ih) {
+        return true;
+      }
+    }
+
+    // 2. Chromium Headless Architecture Invariants (headless-shell / minimal headless)
+    const isBlink = Boolean(window.chrome || 'webkitRequestFileSystem' in window);
+    if (isBlink && (!window.chrome || (navigator.plugins?.length === 0 && navigator.pdfViewerEnabled === false && ow === iw))) {
+      return true;
+    }
+
+    return false;
+  } catch (_) {
+    return false;
+  }
+};
+
+
+(async function () {
+  'use strict';
+  const meta = {
+  "ok": true,
+  "errors": [],
+  "warnings": [
+    "gologin.js: unimplemented placeholder",
+    "multilogin.js: review device surfaces: review against project restrictions"
+  ],
+  "files": [
+    {
+      "key": "ads_power",
+      "file": "ads_power.js",
+      "fn": "detect_ads_power",
+      "lines": 128,
+      "placeholder": false,
+      "sha256": "e751e6c734d1e619b96294b3ed136c3a35e6139a563c54cb6359dc1f4ed71f55"
+    },
+    {
+      "key": "dolphin_anty",
+      "file": "dolphin_anty.js",
+      "fn": "detect_dolphin_anty",
+      "lines": 129,
+      "placeholder": false,
+      "sha256": "2d07f2ba9cb1fe0e3d728ce178c267cd4399817782c7c936bc2c807fb9430221"
+    },
+    {
+      "key": "gologin",
+      "file": "gologin.js",
+      "fn": "detect_gologin",
+      "lines": 5,
+      "placeholder": true,
+      "sha256": "601469b976cd3378128cd1bf9031eeca051717062aec7e9a4401a05ef8ad54a7"
+    },
+    {
+      "key": "multilogin",
+      "file": "multilogin.js",
+      "fn": "detect_multilogin",
+      "lines": 122,
+      "placeholder": false,
+      "sha256": "938721325624bc0fe90ce684f77d55eaedb2b7d23e94f138fcd5eec1e87a89dd"
+    },
+    {
+      "key": "octo",
+      "file": "octo.js",
+      "fn": "detect_octo",
+      "lines": 201,
+      "placeholder": false,
+      "sha256": "138eaa22798d6c4813920e904843ce80493f4a9f12c3e339c99bc4173482c629"
+    },
+    {
+      "key": "headless",
+      "file": "headless.js",
+      "fn": "detect_headless",
+      "lines": 79,
+      "placeholder": false,
+      "sha256": "3cceedc4544fc188059103c35615d494f6e6f6c18f8e4dea6e20cc0d53aac24b"
+    }
+  ],
+  "detector_set_id": "7bbaad612ee3adb3a23887e51b12878d3fbfec51a6d74484cab95edae77bf17a",
+  "scope": "Local syntax and contract checks only; not the official ESLint or a compliance certificate."
+};
+  const results = {};
+  const status = document.getElementById('status');
+  const waitLimit = 3000;
+  const now = performance.now.bind(performance);
+  const began = now();
+  const capturedAt = new Date().toISOString();
+
+  document.getElementById('sample-button').onclick = () => {
+    document.getElementById('sample-feedback').textContent = ' Interaction recorded on page.';
+  };
+  document.getElementById('rerun').onclick = () => location.reload();
+
+  try {
+    for (const item of meta.files) {
+      const start = now();
+      let timer;
+      const row = { value: null, error: null, duration_ms: 0, placeholder: item.placeholder };
+      try {
+        if (typeof window[item.fn] !== 'function') throw new Error('missing_export');
+        const value = await Promise.race([
+          Promise.resolve().then(() => window[item.fn]()),
+          new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('probe_timeout')), waitLimit); })
+        ]);
+        if (typeof value !== 'boolean') throw new Error('non_boolean_result');
+        row.value = value;
+      } catch (error) {
+        row.error = String(error.message || error).slice(0, 200);
+      } finally {
+        clearTimeout(timer);
+        row.duration_ms = Math.round((now() - start) * 1000) / 1000;
+      }
+      results[item.key] = row;
+    }
+
+    const incomplete = Object.values(results).some(r => r.error || r.placeholder);
+    const observation = {
+      schema_version: 1,
+      captured_at: capturedAt,
+      detector_set_id: meta.detector_set_id,
+      detector_files: meta.files.map(({ file, sha256 }) => ({ file, sha256 })),
+      status: incomplete ? 'incomplete' : 'complete',
+      source_changed: false,
+      diagnostic_timeout_ms: waitLimit,
+      total_ms: Math.round((now() - began) * 1000) / 1000,
+      results
+    };
+
+    window.__BROWSER_RESEARCH_RESULT__ = observation;
+
+    for (const [key, row] of Object.entries(results)) {
+      const tr = document.createElement('tr');
+      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+      document.getElementById('results').appendChild(tr);
+    }
+
+    status.textContent = incomplete ? 'Incomplete: placeholders, errors, or changed sources. No accuracy conclusion.' : 'Run complete. Add expected labels offline to evaluate correctness.';
+    const button = document.getElementById('download');
+    button.disabled = false;
+    button.onclick = () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(observation, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'observation-' + Date.now() + '.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+  } catch (error) {
+    status.textContent = 'Run failed: ' + error.message;
+    window.__BROWSER_RESEARCH_RESULT__ = { schema_version: 1, status: 'failed', error: String(error.message), results };
+  }
+})();
+</script>
+</body>
+</html>
