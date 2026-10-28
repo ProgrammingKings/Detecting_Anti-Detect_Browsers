@@ -39,22 +39,28 @@ window.detect_headless = async function () {
 
       // Invariant 2: HeadlessModeBrowserWindow synthetic frame insets
       // Windows: Insets(87, 9, 9, 9)  -> wDiff === 18, hDiff === 96 (or 105 with DPI/scaling)
+      // Standard 100% DPI Windows: wDiff === 16, hDiff === 87 or 88
       // macOS:   Insets(87, 13, 13, 13) -> wDiff === 26, hDiff === 100 (or 109 with DPI/scaling)
       if ((wDiff === 18 && (hDiff === 96 || hDiff === 105)) || (rawWDiff === 18 && (rawHDiff === 96 || rawHDiff === 105))) return true;
+      if ((wDiff === 16 && (hDiff === 87 || hDiff === 88)) || (rawWDiff === 16 && (rawHDiff === 87 || rawHDiff === 88))) return true;
       if ((wDiff === 26 && (hDiff === 100 || hDiff === 109)) || (rawWDiff === 26 && (rawHDiff === 100 || rawHDiff === 109))) return true;
 
-      // Invariant 3: Linux Ozone offscreen synthetic frame
-      // In Linux headless, virtual displays have no system taskbars (availHeight === height)
-      // and virtual window managers anchor strictly at (0, 0).
-      // On Windows maximized headed windows, DWM sets negative margins (screenX/Y < 0)
-      // or reserves taskbar space (availHeight < height).
-      const isSyntheticLinuxTop = (hDiff === 87 || rawHDiff === 87) && ow === iw;
-      const isZeroOrigin = window.screenX === 0 && window.screenY === 0;
+      // Invariant 3: Linux Ozone & Virtual Headless Offscreen Bounds
+      // In headless mode, virtual displays have no system taskbars (availHeight === height, availWidth === width).
+      // Either synthetic Linux top bar (hDiff === 87, ow === iw at origin 0,0)
+      // or virtual screen is clamped to viewport while synthetic chrome exceeds bounds (iw === screen.width && ih === screen.height && (ow > iw || oh > ih)).
       const hasNoTaskbarMargin = typeof screen !== 'undefined' &&
                                  screen.availWidth === screen.width &&
                                  screen.availHeight === screen.height;
+      const isSyntheticLinuxTop = (hDiff === 87 || rawHDiff === 87) && ow === iw;
+      const isZeroOrigin = window.screenX === 0 && window.screenY === 0;
 
       if (isSyntheticLinuxTop && isZeroOrigin && hasNoTaskbarMargin) {
+        return true;
+      }
+
+      if (hasNoTaskbarMargin && typeof screen !== 'undefined' && screen.width > 0 &&
+          iw === screen.width && ih === screen.height && (ow > iw || oh > ih)) {
         return true;
       }
 
@@ -62,6 +68,14 @@ window.detect_headless = async function () {
       // Headless-shell and minimal headless render without window chrome.
       // In headed mode outside fullscreen, browser UI ensures oh !== ih.
       if (ow === iw && oh === ih) {
+        return true;
+      }
+
+      // Invariant 5: Firefox Gecko Headless Synthetic Metrics
+      // In Firefox headless, window borders are removed (ow === iw), but fixed header is 84px
+      // or virtual screen is smaller than viewport (e.g. 842x474 vs 1280x720)
+      const isGecko = !window.chrome && !('webkitRequestFileSystem' in window);
+      if (isGecko && ow === iw && (hDiff === 84 || rawHDiff === 84 || (typeof screen !== 'undefined' && screen.width > 0 && screen.width < iw))) {
         return true;
       }
     }
