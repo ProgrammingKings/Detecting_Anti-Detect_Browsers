@@ -40,7 +40,7 @@ The root problem is almost never the proxies. It is the commercial anti-detect b
 
 > [!NOTE]
 > **Empirical Research Methodology & Test Scope**
-> We have tested across **6 anti-detect browsers**, deploying these 6 anti-detect browser tests across **3 host operating systems** (Windows, macOS, and Linux) against **all OS profiles** that all 6 provide. Each environment was evaluated twice—in both **headed and headless** modes—resulting in **64 test runs for each anti-detect browser** over **2 weeks of dedicated research** to discover and validate these findings.
+> We evaluated **4 commercial anti-detect browsers** (Dolphin{anty}, AdsPower, Octo Browser, and Multilogin), deploying these 4 browser test suites across **3 host operating systems** (Windows, macOS, and Linux) against **all 3 guest OS profiles** (Windows, macOS, and Linux). Each environment was evaluated in both **headed and headless** modes—resulting in **72 comprehensive test matrix evaluations** (18 distinct environment configurations per browser: 3 hosts × 3 profiles × 2 display modes) over **2 weeks of dedicated research** to discover and validate these findings.
 
 ---
 
