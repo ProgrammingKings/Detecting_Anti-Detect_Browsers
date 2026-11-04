@@ -15,8 +15,6 @@
 //    - Client Hints Brand Version Desync: When Multilogin's Mimic engine injects brands via
 //      --ch-add-brand-google-chrome, fullVersionList brand tuples end in major-only zeroes (".0.0.0" or ".0.0"),
 //      while uaFullVersion retains the real engine build.
-//    - Impossible Darwin Kernel Release: On macOS profiles, Mimic passes --platform_version=26.4
-//      (Darwin 26 does not exist; macOS 15 Sequoia is Darwin 24).
 window.detect_multilogin = async function () {
   try {
     // -------------------------------------------------------------------------
@@ -127,14 +125,6 @@ window.detect_multilogin = async function () {
       const hints = await Promise.race([hintsPromise, timeoutPromise]);
 
       if (hints) {
-        // Impossible macOS Darwin Kernel Version (Darwin >= 25)
-        if (hints.platform === 'macOS' && typeof hints.platformVersion === 'string') {
-          const darwinMajor = parseFloat(hints.platformVersion);
-          if (Number.isFinite(darwinMajor) && darwinMajor >= 25) {
-            return true;
-          }
-        }
-
         // FullVersionList vs uaFullVersion Major-Only Zeroing Desync
         if (Array.isArray(hints.fullVersionList) && typeof hints.uaFullVersion === 'string') {
           const majorBrand = hints.fullVersionList.find(b => b && (b.brand === 'Google Chrome' || b.brand === 'Chromium'));

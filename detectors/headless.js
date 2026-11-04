@@ -32,8 +32,13 @@ window.detect_headless = async function () {
       const rawWDiff = Math.round(wDiff * dpr);
       const rawHDiff = Math.round(hDiff * dpr);
 
+      const hasNoTaskbarMargin = typeof screen !== 'undefined' &&
+                                 screen.availWidth === screen.width &&
+                                 screen.availHeight === screen.height;
+
       // Invariant 1: Upstream Chromium default virtual window bounds (800x600)
-      if (ow === 800 && oh === 600 && (wDiff === 18 || rawWDiff === 18 || ow === iw || hDiff >= 87)) {
+      if ((ow === 800 && oh === 600 && (wDiff === 18 || rawWDiff === 18 || ow === iw || hDiff >= 87)) ||
+          (typeof screen !== 'undefined' && screen.width === 800 && screen.height === 600 && hasNoTaskbarMargin)) {
         return true;
       }
 
@@ -49,13 +54,10 @@ window.detect_headless = async function () {
       // In headless mode, virtual displays have no system taskbars (availHeight === height, availWidth === width).
       // Either synthetic Linux top bar (hDiff === 87, ow === iw at origin 0,0)
       // or virtual screen is clamped to viewport while synthetic chrome exceeds bounds (iw === screen.width && ih === screen.height && (ow > iw || oh > ih)).
-      const hasNoTaskbarMargin = typeof screen !== 'undefined' &&
-                                 screen.availWidth === screen.width &&
-                                 screen.availHeight === screen.height;
       const isSyntheticLinuxTop = (hDiff === 87 || rawHDiff === 87) && ow === iw;
       const isZeroOrigin = window.screenX === 0 && window.screenY === 0;
 
-      if (isSyntheticLinuxTop && isZeroOrigin && hasNoTaskbarMargin) {
+      if (isSyntheticLinuxTop && isZeroOrigin && hasNoTaskbarMargin && (ow <= 800 && oh <= 600)) {
         return true;
       }
 
