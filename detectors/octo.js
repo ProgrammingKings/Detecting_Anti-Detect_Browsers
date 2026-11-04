@@ -10,28 +10,27 @@
 //    On genuine macOS/Linux, both are Arial.
 //    The specific anomaly in Octo on Win32: status-bar is Segoe UI 12px while caption is Arial 16px.
 //
-// 2. Octo Variations Spoofer Client Hints Artifacts:
+// 2. Octo Variations Spoofer & Client Hints Protocol Invariants:
 //    - Empty Brand String: In Octo's octo_variations_spoofer.cc, when generating randomized or
 //      custom brand tuples, the GREASE/brand entry is emitted with an empty string name (brand === "")
 //      while retaining a valid version string (e.g. "24"). In genuine Chromium and all other
 //      anti-detect browsers, brand names are strictly non-empty strings.
-//    - Underscore macOS Platform Version: In Octo's octo_config_tools.cc, Octo derives
+//    - Linux platformVersion contract violation: In upstream Chromium components/embedder_support/user_agent_utils.cc,
+//      platformVersion on Linux is strictly the empty string (""). Octo populates kernel version strings.
+//    - Underscore / Marketing macOS Platform Version: In Octo's octo_config_tools.cc, Octo derives
 //      client_hints.platform_version from legacy User-Agent formatting containing underscores
-//      (e.g. "10_15_3" or "10_15_7"). Genuine Chromium on macOS strictly derives platformVersion
-//      from the Darwin kernel release with period delimiters (e.g. "21.6.0"), never underscores.
+//      (e.g. "10_15_3" or "10_15_7"), or marketing versions (< 20). Genuine Chromium on macOS strictly derives
+//      platformVersion from the Darwin kernel release (>= 20.0.0 on modern Chrome).
 //    - Major Version Alignment Desync: Genuine Chrome builds maintain identical major version
 //      alignments across non-GREASE brand entries and fullVersionList tuples. When Octo spoofs
 //      fullVersionList, non-matching major version prefixes indicate synthetic injection.
-//    - Apple Silicon Darwin Version Contradiction: Genuine Apple Silicon (ARM) Chromium strictly
-//      runs on macOS 11+ (Darwin >= 20.0.0). Octo spoofs marketing versions (e.g. 15.7.7 for macOS 15
-//      Sequoia), which corresponds to OS X 10.11 El Capitan from 2015 when ARM Macs did not exist.
 //
 // 3. Octo macOS Speech Synthesis Synthetic Voice Table (Octium chrome.dll offset 305508600):
 //    Octium injects a proprietary 210-voice table into Blink SpeechSynthesis on macOS profiles,
 //    ordered deterministically as Samantha (0), Aaron (1), Albert (2).
-//    In genuine macOS, default voices are ~65 (never 210) and not sorted as Aaron/Albert after Samantha.
-//    In Dolphin{anty}, exactly 22 voices are present (Samantha, Fred, Tom).
-//    In AdsPower, voices have localService: false.
+//
+// 4. Octo Blink Editing Hook Disambiguation:
+//    Octo supports "pasteAsHuman" while stripping window.chrome.app or exposing window.chrome.metricsPrivate.
 window.detect_octo = async function () {
   try {
     // -------------------------------------------------------------------------
@@ -55,8 +54,9 @@ window.detect_octo = async function () {
           const capSize = capStyle.fontSize || '';
 
           // Octo Windows font asymmetry: status-bar is Segoe UI 12px while caption is Arial 16px.
-          // On genuine Windows, caption is Segoe UI (never Arial).
+          // On genuine Windows, caption is Segoe UI (and caption is never Arial).
           // On genuine Mac/Linux, both are Arial.
+          // In AdsPower 125% DPI, sbSize is 11px. Octo C++ hardcodes 12px.
           const isOctoWinFont = sbFamily.includes('Segoe UI') &&
             !capFamily.includes('Segoe UI') &&
             capFamily.includes('Arial') &&
@@ -73,12 +73,10 @@ window.detect_octo = async function () {
     }
 
     // -------------------------------------------------------------------------
-    // Probe 2: Octo Variations Spoofer Client Hints Artifacts
+    // Probe 2: Octo Variations Spoofer & Client Hints Artifacts
     // -------------------------------------------------------------------------
     if (typeof navigator !== 'undefined' && navigator.userAgentData) {
       // Invariant 2A: Empty Brand String in userAgentData.brands
-      // In Octo's octo_variations_spoofer.cc, brand randomization generates an empty brand string ("").
-      // Upstream Chromium GREASE and genuine browsers strictly generate non-empty brand strings.
       if (Array.isArray(navigator.userAgentData.brands)) {
         const hasEmptyBrand = navigator.userAgentData.brands.some(b =>
           b && typeof b.brand === 'string' && b.brand.trim() === '' && typeof b.version === 'string' && b.version.length > 0
@@ -110,22 +108,23 @@ window.detect_octo = async function () {
             }
           }
 
-          // Underscore-delimited macOS platformVersion leak (octo_config_tools.cc)
-          // In Octo, macOS profiles populate platform_version from legacy UA string ("10_15_3").
-          // Upstream Chromium strictly formats Darwin kernel releases with dots, never underscores.
           const platform = hints.platform || navigator.userAgentData.platform;
+
+          // Linux Contract Violation: Upstream Chromium user_agent_utils.cc returns empty string ("")
+          // on Linux. Octo profile generator populates kernel version strings (e.g. "5.15.0", "6.2.0").
+          if (platform === 'Linux' && typeof hints.platformVersion === 'string' && hints.platformVersion.length > 0) {
+            return true;
+          }
+
+          // macOS Darwin Version Contradiction:
+          // Upstream Chromium strictly derives platformVersion from Darwin kernel releases (>= 20.0.0).
+          // Octo injects marketing numbers (e.g. 15.7.7, 14.5.0) or legacy underscore format ("10_15_7").
           if (platform === 'macOS' && typeof hints.platformVersion === 'string') {
             if (hints.platformVersion.includes('_')) {
               return true;
             }
-
-            // Apple Silicon (ARM) Darwin Version Contradiction:
-            // Upstream Chromium strictly derives platformVersion from Darwin kernel releases.
-            // On Apple Silicon (arm), Darwin is >= 20.0.0 (macOS 11 Big Sur to macOS 15 Sequoia).
-            // Darwin versions 10-19 were OS X Snow Leopard (10.6) to Catalina (10.15) from 2009-2019,
-            // which ran strictly on Intel x86_64 hardware before ARM Macs existed.
-            // Octo mistakenly injects marketing numbers (e.g. 15.7.7 for macOS 15 Sequoia) on ARM.
-            if (hints.architecture === 'arm' && /^(?:1[0-9])\./.test(hints.platformVersion)) {
+            const major = parseInt(hints.platformVersion.split('.')[0], 10);
+            if (Number.isFinite(major) && major < 20) {
               return true;
             }
           }
@@ -155,10 +154,6 @@ window.detect_octo = async function () {
     // -------------------------------------------------------------------------
     // Probe 3: Octo macOS SpeechSynthesis 210-Voice Table Artifact
     // -------------------------------------------------------------------------
-    // Octium embeds a 210-voice table (chrome.dll offset 305508600) into SpeechSynthesis
-    // on macOS profiles, ordered deterministically as Samantha (0), Aaron (1), Albert (2).
-    // Genuine macOS has ~65 default voices (never >= 100 default) and does not order Aaron/Albert after Samantha.
-    // Dolphin{anty} has strictly 22 voices (Samantha, Fred, Tom). AdsPower has localService: false.
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       let voices = window.speechSynthesis.getVoices();
       if (!voices || !voices.length) {
@@ -174,7 +169,7 @@ window.detect_octo = async function () {
           };
           try {
             window.speechSynthesis.addEventListener('voiceschanged', handler);
-            timer = setTimeout(handler, 100);
+            timer = setTimeout(handler, 250);
           } catch (_) {
             handler();
           }
@@ -189,6 +184,22 @@ window.detect_octo = async function () {
           voices[0]?.localService === true &&
           voices[1]?.localService === true;
         if (isOctoMacVoiceTable) {
+          return true;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 4: Blink Editing Pipeline Command ("pasteAsHuman") in Octo Environment
+    // -------------------------------------------------------------------------
+    if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
+      if (document.queryCommandSupported('pasteAsHuman')) {
+        // Octium removes window.chrome.app or exposes metricsPrivate, whereas Mimic maintains standard window.chrome.app
+        const isOctoRuntime = typeof window.chrome !== 'undefined' && (
+          typeof window.chrome.app === 'undefined' ||
+          typeof window.chrome.metricsPrivate !== 'undefined'
+        );
+        if (isOctoRuntime) {
           return true;
         }
       }

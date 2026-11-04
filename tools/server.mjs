@@ -30,12 +30,22 @@ export function makeServer({ detectorDir = resolve(ROOT, 'detectors') } = {}) {
   return server;
 }
 if (isMain(import.meta.url)) {
-  const host = process.env.LAB_HOST || '127.0.0.1';
-  const port = Number(process.env.LAB_PORT || 8765);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid LAB_PORT');
+  const host = process.env.LAB_HOST || '0.0.0.0';
+  let port = Number(process.env.LAB_PORT || 80);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) port = 80;
   const server = makeServer();
+  server.on('error', (err) => {
+    if (err.code === 'EACCES' || err.code === 'EADDRINUSE') {
+      console.warn(`Port ${port} unavailable, falling back to port 8765...`);
+      server.listen(8765, host, () => {
+        console.log(`Browser research lab running: http://localhost:8765/`);
+      });
+    } else {
+      throw err;
+    }
+  });
   server.listen(port, host, () => {
-    console.log(`Browser research lab: http://${host}:${port}/`);
-    console.log('Local development only. No authentication or official scoring service.');
+    console.log(`Browser research lab running: http://localhost/ (port ${port})`);
+    console.log('Open http://localhost/ in any anti-detect browser or stock browser.');
   });
 }

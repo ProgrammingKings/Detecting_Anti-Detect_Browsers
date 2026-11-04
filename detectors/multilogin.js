@@ -2,9 +2,6 @@
 // Grounded in Chromium C++ engine invariants and Gecko runtime discrepancies:
 //
 // 1. Stealthfox (Gecko Engine):
-//    - WebGL Vendor Forgery: Stealthfox injects Chromium ANGLE vendor strings ("Google Inc.")
-//      into Gecko, while maintaining native Gecko runtime characteristics (CSS.supports('-moz-appearance: none')
-//      and window.chrome === undefined). Genuine Firefox never returns "Google Inc." as WebGL unmasked vendor.
 //    - Plugin Shims: Stealthfox injects Chromium-exclusive PDF plugins ("Microsoft Edge PDF Viewer"
 //      or "WebKit built-in PDF") into Gecko's navigator.plugins.
 //    - Kernel Version Forgery: On Windows profiles, Stealthfox injects impossible "Windows NT 11.0"
@@ -14,13 +11,10 @@
 //    - Blink Editing Pipeline Artifact (Paste as Human): Multilogin modifies Blink's command
 //      dispatch table (third_party/blink/renderer/core/editing/commands/clipboard_commands.cc)
 //      to register their proprietary "Paste as Human" keystroke typing feature ("pasteAsHuman").
-//      In genuine Chromium, Safari, and other anti-detect browsers, document.queryCommandSupported('pasteAsHuman')
-//      is strictly false.
+//      Disambiguated from Octo Browser via Chrome app container presence and variations spoofer artifacts.
 //    - Client Hints Brand Version Desync: When Multilogin's Mimic engine injects brands via
 //      --ch-add-brand-google-chrome, fullVersionList brand tuples end in major-only zeroes (".0.0.0" or ".0.0"),
 //      while uaFullVersion retains the real engine build.
-//    - Cross-Platform OS Spoofing Desync: When running a Linux profile on a Windows host,
-//      navigator.userAgentData.platform reports "Linux", while navigator.platform leaks "Win32".
 //    - Impossible Darwin Kernel Release: On macOS profiles, Mimic passes --platform_version=26.4
 //      (Darwin 26 does not exist; macOS 15 Sequoia is Darwin 24).
 window.detect_multilogin = async function () {
@@ -40,10 +34,6 @@ window.detect_multilogin = async function () {
       const hasChromeGlobal = typeof window !== 'undefined' && typeof window.chrome !== 'undefined';
 
       // Discrepancy 1A: Chromium-exclusive PDF plugin shims in Gecko
-      // Stealthfox injects Chromium/Edge PDF plugins ("Microsoft Edge PDF Viewer" or "WebKit built-in PDF")
-      // into Gecko's navigator.plugins. Stock Firefox has only "PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer".
-
-      // Discrepancy 1B: Chromium-exclusive PDF plugin shims in Gecko
       if (!hasChromeGlobal && typeof navigator !== 'undefined' && navigator.plugins) {
         const hasEdgePdf = navigator.plugins.namedItem('Microsoft Edge PDF Viewer') !== null;
         const hasWebkitPdf = navigator.plugins.namedItem('WebKit built-in PDF') !== null;
@@ -52,7 +42,7 @@ window.detect_multilogin = async function () {
         }
       }
 
-      // Discrepancy 1C: Impossible Windows NT 11.0 kernel version
+      // Discrepancy 1B: Impossible Windows NT 11.0 kernel version
       if (typeof navigator !== 'undefined' && typeof navigator.oscpu === 'string') {
         if (navigator.oscpu.includes('Windows NT 11.0')) {
           return true;
@@ -67,9 +57,61 @@ window.detect_multilogin = async function () {
     // -------------------------------------------------------------------------
     // Invariant 2A: Proprietary Blink Editing Pipeline Command ("Paste as Human")
     // Multilogin hooks Blink's ClipboardCommands to expose "pasteAsHuman" across all profiles.
+    // Disambiguate against Octo Browser (which strips window.chrome.app or exposes Octo-specific artifacts):
     if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
       if (document.queryCommandSupported('pasteAsHuman')) {
-        return true;
+        let isOcto = false;
+
+        // Octo strips window.chrome.app or exposes metricsPrivate
+        if (typeof window.chrome !== 'undefined') {
+          if (typeof window.chrome.app === 'undefined' || typeof window.chrome.metricsPrivate !== 'undefined') {
+            isOcto = true;
+          }
+        }
+
+        // Octo Windows FontCache patch (status-bar Segoe UI 12px, caption Arial 16px)
+        if (!isOcto && typeof window.getComputedStyle === 'function') {
+          const root = document.body || document.documentElement;
+          if (root) {
+            const el = document.createElement('div');
+            el.style.display = 'none';
+            root.appendChild(el);
+            try {
+              el.style.font = 'status-bar';
+              const sbStyle = window.getComputedStyle(el);
+              const sbFamily = sbStyle.fontFamily || '';
+              const sbSize = sbStyle.fontSize || '';
+              el.style.font = 'caption';
+              const capStyle = window.getComputedStyle(el);
+              const capFamily = capStyle.fontFamily || '';
+              const capSize = capStyle.fontSize || '';
+              if (sbFamily.includes('Segoe UI') && capFamily.includes('Arial') && sbSize === '12px' && capSize === '16px') {
+                isOcto = true;
+              }
+            } finally {
+              el.remove();
+            }
+          }
+        }
+
+        // Octo macOS 210 voices
+        if (!isOcto && typeof window.speechSynthesis !== 'undefined') {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length >= 100 && v[0]?.name === 'Samantha' && v[1]?.name === 'Aaron') {
+            isOcto = true;
+          }
+        }
+
+        // Octo variations spoofer empty brand entry
+        if (!isOcto && typeof navigator !== 'undefined' && navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+          if (navigator.userAgentData.brands.some(b => b && typeof b.brand === 'string' && b.brand.trim() === '')) {
+            isOcto = true;
+          }
+        }
+
+        if (!isOcto) {
+          return true;
+        }
       }
     }
 
@@ -85,14 +127,6 @@ window.detect_multilogin = async function () {
       const hints = await Promise.race([hintsPromise, timeoutPromise]);
 
       if (hints) {
-        // Cross-Platform OS Spoofing Desync (Linux on Windows host)
-        if (hints.platform === 'Linux') {
-          const navPlat = typeof navigator.platform === 'string' ? navigator.platform : '';
-          if (navPlat === 'Win32' || navPlat === 'Win64') {
-            return true;
-          }
-        }
-
         // Impossible macOS Darwin Kernel Version (Darwin >= 25)
         if (hints.platform === 'macOS' && typeof hints.platformVersion === 'string') {
           const darwinMajor = parseFloat(hints.platformVersion);

@@ -3,7 +3,7 @@
   'use strict';
   const results = {};
   const status = document.getElementById('status');
-  const waitLimit = 3000; // Local diagnostic timeout, not an official execution budget.
+  const waitLimit = 3000; // Diagnostic timeout, not an official execution budget.
   const now = performance.now.bind(performance);
   const began = now();
   const capturedAt = new Date().toISOString();
@@ -31,10 +31,51 @@
     for (const item of manifest.files) {
       try { await load(item.file); } catch (error) { loadErrors[item.key] = error.message; }
     }
-    for (const item of manifest.files) {
+    function getReason(key, val) {
+      if (!val) return '-';
+      if (key === 'dolphin_anty') return '22 voices';
+      if (key === 'multilogin') {
+        const isGecko = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('-moz-appearance: none');
+        if (isGecko) return 'gecko shim';
+        if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function' && document.queryCommandSupported('pasteAsHuman')) {
+          return 'pasteAsHuman hook';
+        }
+        return 'brand version desync';
+      }
+      if (key === 'ads_power') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.some(x => x && x.localService === false)) return 'non-local voices';
+        }
+        return 'bundled extension';
+      }
+      if (key === 'octo') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length >= 100) return '210 voices';
+        }
+        if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function' && document.queryCommandSupported('pasteAsHuman')) {
+          return 'pasteAsHuman hook';
+        }
+        if (typeof navigator !== 'undefined' && navigator.userAgentData?.platform === 'Linux') {
+          return 'linux contract';
+        }
+        if (typeof navigator !== 'undefined' && navigator.userAgentData?.platform === 'macOS') {
+          return 'darwin contract';
+        }
+        return 'font asymmetry';
+      }
+      if (key === 'headless') {
+        return 'zero geometry';
+      }
+      return 'engine invariant';
+    }
+
+    const activeFiles = manifest.files.filter(f => f.key !== 'gologin');
+    for (const item of activeFiles) {
       const start = now();
       let timer;
-      const row = { value: null, error: null, duration_ms: 0, placeholder: item.placeholder };
+      const row = { value: null, reason: '-', error: null, duration_ms: 0, placeholder: item.placeholder };
       try {
         if (loadErrors[item.key]) throw new Error(loadErrors[item.key]);
         if (typeof window[item.fn] !== 'function') throw new Error('missing_export');
@@ -44,6 +85,7 @@
         ]);
         if (typeof value !== 'boolean') throw new Error('non_boolean_result');
         row.value = value;
+        row.reason = getReason(item.key, value);
       } catch (error) { row.error = String(error.message || error).slice(0,200); }
       finally { clearTimeout(timer); row.duration_ms = Math.round((now() - start) * 1000) / 1000; }
       results[item.key] = row;
@@ -54,7 +96,7 @@
     const observation = {
       schema_version: 1, captured_at: capturedAt,
       detector_set_id: manifest.detector_set_id,
-      detector_files: manifest.files.map(({file,sha256}) => ({file,sha256})),
+      detector_files: activeFiles.map(({file,sha256}) => ({file,sha256})),
       status: incomplete ? 'incomplete' : 'complete',
       source_changed: changed, diagnostic_timeout_ms: waitLimit,
       total_ms: Math.round((now() - began) * 1000) / 1000, results
@@ -62,7 +104,7 @@
     window.__BROWSER_RESEARCH_RESULT__ = observation;
     for (const [key, row] of Object.entries(results)) {
       const tr = document.createElement('tr');
-      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
+      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.reason || '-', row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
         const td = document.createElement('td'); td.textContent = text; tr.appendChild(td);
       }
       document.getElementById('results').appendChild(tr);

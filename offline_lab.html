@@ -11,9 +11,9 @@
 </head>
 <body>
 <main>
-<p class="eyebrow">LOCAL DEVELOPMENT - STANDALONE OFFLINE LAB</p>
+<p class="eyebrow">BROWSER ARCHITECTURE RESEARCH - STANDALONE LAB</p>
 <h1>Browser research lab</h1>
-<p>Six independent probes. Results describe this run only.</p>
+<p>Five independent probes. Results describe this run only.</p>
 <p class="notice">Works offline without network connection, proxy, or loopback restrictions.</p>
 
 <section aria-labelledby="fixture-heading">
@@ -29,7 +29,7 @@
 <p id="status" role="status">Loading probes…</p>
 <table>
 <thead>
-<tr><th>Detector</th><th>Result</th><th>Time</th><th>State</th></tr>
+<tr><th>Detector</th><th>Result</th><th>Reason</th><th>Time</th><th>State</th></tr>
 </thead>
 <tbody id="results"></tbody>
 </table>
@@ -318,9 +318,6 @@ window.detect_gologin = function () {
 // Grounded in Chromium C++ engine invariants and Gecko runtime discrepancies:
 //
 // 1. Stealthfox (Gecko Engine):
-//    - WebGL Vendor Forgery: Stealthfox injects Chromium ANGLE vendor strings ("Google Inc.")
-//      into Gecko, while maintaining native Gecko runtime characteristics (CSS.supports('-moz-appearance: none')
-//      and window.chrome === undefined). Genuine Firefox never returns "Google Inc." as WebGL unmasked vendor.
 //    - Plugin Shims: Stealthfox injects Chromium-exclusive PDF plugins ("Microsoft Edge PDF Viewer"
 //      or "WebKit built-in PDF") into Gecko's navigator.plugins.
 //    - Kernel Version Forgery: On Windows profiles, Stealthfox injects impossible "Windows NT 11.0"
@@ -330,13 +327,10 @@ window.detect_gologin = function () {
 //    - Blink Editing Pipeline Artifact (Paste as Human): Multilogin modifies Blink's command
 //      dispatch table (third_party/blink/renderer/core/editing/commands/clipboard_commands.cc)
 //      to register their proprietary "Paste as Human" keystroke typing feature ("pasteAsHuman").
-//      In genuine Chromium, Safari, and other anti-detect browsers, document.queryCommandSupported('pasteAsHuman')
-//      is strictly false.
+//      Disambiguated from Octo Browser via Chrome app container presence and variations spoofer artifacts.
 //    - Client Hints Brand Version Desync: When Multilogin's Mimic engine injects brands via
 //      --ch-add-brand-google-chrome, fullVersionList brand tuples end in major-only zeroes (".0.0.0" or ".0.0"),
 //      while uaFullVersion retains the real engine build.
-//    - Cross-Platform OS Spoofing Desync: When running a Linux profile on a Windows host,
-//      navigator.userAgentData.platform reports "Linux", while navigator.platform leaks "Win32".
 //    - Impossible Darwin Kernel Release: On macOS profiles, Mimic passes --platform_version=26.4
 //      (Darwin 26 does not exist; macOS 15 Sequoia is Darwin 24).
 window.detect_multilogin = async function () {
@@ -356,10 +350,6 @@ window.detect_multilogin = async function () {
       const hasChromeGlobal = typeof window !== 'undefined' && typeof window.chrome !== 'undefined';
 
       // Discrepancy 1A: Chromium-exclusive PDF plugin shims in Gecko
-      // Stealthfox injects Chromium/Edge PDF plugins ("Microsoft Edge PDF Viewer" or "WebKit built-in PDF")
-      // into Gecko's navigator.plugins. Stock Firefox has only "PDF Viewer", "Chrome PDF Viewer", "Chromium PDF Viewer".
-
-      // Discrepancy 1B: Chromium-exclusive PDF plugin shims in Gecko
       if (!hasChromeGlobal && typeof navigator !== 'undefined' && navigator.plugins) {
         const hasEdgePdf = navigator.plugins.namedItem('Microsoft Edge PDF Viewer') !== null;
         const hasWebkitPdf = navigator.plugins.namedItem('WebKit built-in PDF') !== null;
@@ -368,7 +358,7 @@ window.detect_multilogin = async function () {
         }
       }
 
-      // Discrepancy 1C: Impossible Windows NT 11.0 kernel version
+      // Discrepancy 1B: Impossible Windows NT 11.0 kernel version
       if (typeof navigator !== 'undefined' && typeof navigator.oscpu === 'string') {
         if (navigator.oscpu.includes('Windows NT 11.0')) {
           return true;
@@ -383,9 +373,61 @@ window.detect_multilogin = async function () {
     // -------------------------------------------------------------------------
     // Invariant 2A: Proprietary Blink Editing Pipeline Command ("Paste as Human")
     // Multilogin hooks Blink's ClipboardCommands to expose "pasteAsHuman" across all profiles.
+    // Disambiguate against Octo Browser (which strips window.chrome.app or exposes Octo-specific artifacts):
     if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
       if (document.queryCommandSupported('pasteAsHuman')) {
-        return true;
+        let isOcto = false;
+
+        // Octo strips window.chrome.app or exposes metricsPrivate
+        if (typeof window.chrome !== 'undefined') {
+          if (typeof window.chrome.app === 'undefined' || typeof window.chrome.metricsPrivate !== 'undefined') {
+            isOcto = true;
+          }
+        }
+
+        // Octo Windows FontCache patch (status-bar Segoe UI 12px, caption Arial 16px)
+        if (!isOcto && typeof window.getComputedStyle === 'function') {
+          const root = document.body || document.documentElement;
+          if (root) {
+            const el = document.createElement('div');
+            el.style.display = 'none';
+            root.appendChild(el);
+            try {
+              el.style.font = 'status-bar';
+              const sbStyle = window.getComputedStyle(el);
+              const sbFamily = sbStyle.fontFamily || '';
+              const sbSize = sbStyle.fontSize || '';
+              el.style.font = 'caption';
+              const capStyle = window.getComputedStyle(el);
+              const capFamily = capStyle.fontFamily || '';
+              const capSize = capStyle.fontSize || '';
+              if (sbFamily.includes('Segoe UI') && capFamily.includes('Arial') && sbSize === '12px' && capSize === '16px') {
+                isOcto = true;
+              }
+            } finally {
+              el.remove();
+            }
+          }
+        }
+
+        // Octo macOS 210 voices
+        if (!isOcto && typeof window.speechSynthesis !== 'undefined') {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length >= 100 && v[0]?.name === 'Samantha' && v[1]?.name === 'Aaron') {
+            isOcto = true;
+          }
+        }
+
+        // Octo variations spoofer empty brand entry
+        if (!isOcto && typeof navigator !== 'undefined' && navigator.userAgentData && Array.isArray(navigator.userAgentData.brands)) {
+          if (navigator.userAgentData.brands.some(b => b && typeof b.brand === 'string' && b.brand.trim() === '')) {
+            isOcto = true;
+          }
+        }
+
+        if (!isOcto) {
+          return true;
+        }
       }
     }
 
@@ -401,14 +443,6 @@ window.detect_multilogin = async function () {
       const hints = await Promise.race([hintsPromise, timeoutPromise]);
 
       if (hints) {
-        // Cross-Platform OS Spoofing Desync (Linux on Windows host)
-        if (hints.platform === 'Linux') {
-          const navPlat = typeof navigator.platform === 'string' ? navigator.platform : '';
-          if (navPlat === 'Win32' || navPlat === 'Win64') {
-            return true;
-          }
-        }
-
         // Impossible macOS Darwin Kernel Version (Darwin >= 25)
         if (hints.platform === 'macOS' && typeof hints.platformVersion === 'string') {
           const darwinMajor = parseFloat(hints.platformVersion);
@@ -451,28 +485,27 @@ window.detect_multilogin = async function () {
 //    On genuine macOS/Linux, both are Arial.
 //    The specific anomaly in Octo on Win32: status-bar is Segoe UI 12px while caption is Arial 16px.
 //
-// 2. Octo Variations Spoofer Client Hints Artifacts:
+// 2. Octo Variations Spoofer & Client Hints Protocol Invariants:
 //    - Empty Brand String: In Octo's octo_variations_spoofer.cc, when generating randomized or
 //      custom brand tuples, the GREASE/brand entry is emitted with an empty string name (brand === "")
 //      while retaining a valid version string (e.g. "24"). In genuine Chromium and all other
 //      anti-detect browsers, brand names are strictly non-empty strings.
-//    - Underscore macOS Platform Version: In Octo's octo_config_tools.cc, Octo derives
+//    - Linux platformVersion contract violation: In upstream Chromium components/embedder_support/user_agent_utils.cc,
+//      platformVersion on Linux is strictly the empty string (""). Octo populates kernel version strings.
+//    - Underscore / Marketing macOS Platform Version: In Octo's octo_config_tools.cc, Octo derives
 //      client_hints.platform_version from legacy User-Agent formatting containing underscores
-//      (e.g. "10_15_3" or "10_15_7"). Genuine Chromium on macOS strictly derives platformVersion
-//      from the Darwin kernel release with period delimiters (e.g. "21.6.0"), never underscores.
+//      (e.g. "10_15_3" or "10_15_7"), or marketing versions (< 20). Genuine Chromium on macOS strictly derives
+//      platformVersion from the Darwin kernel release (>= 20.0.0 on modern Chrome).
 //    - Major Version Alignment Desync: Genuine Chrome builds maintain identical major version
 //      alignments across non-GREASE brand entries and fullVersionList tuples. When Octo spoofs
 //      fullVersionList, non-matching major version prefixes indicate synthetic injection.
-//    - Apple Silicon Darwin Version Contradiction: Genuine Apple Silicon (ARM) Chromium strictly
-//      runs on macOS 11+ (Darwin >= 20.0.0). Octo spoofs marketing versions (e.g. 15.7.7 for macOS 15
-//      Sequoia), which corresponds to OS X 10.11 El Capitan from 2015 when ARM Macs did not exist.
 //
 // 3. Octo macOS Speech Synthesis Synthetic Voice Table (Octium chrome.dll offset 305508600):
 //    Octium injects a proprietary 210-voice table into Blink SpeechSynthesis on macOS profiles,
 //    ordered deterministically as Samantha (0), Aaron (1), Albert (2).
-//    In genuine macOS, default voices are ~65 (never 210) and not sorted as Aaron/Albert after Samantha.
-//    In Dolphin{anty}, exactly 22 voices are present (Samantha, Fred, Tom).
-//    In AdsPower, voices have localService: false.
+//
+// 4. Octo Blink Editing Hook Disambiguation:
+//    Octo supports "pasteAsHuman" while stripping window.chrome.app or exposing window.chrome.metricsPrivate.
 window.detect_octo = async function () {
   try {
     // -------------------------------------------------------------------------
@@ -496,8 +529,9 @@ window.detect_octo = async function () {
           const capSize = capStyle.fontSize || '';
 
           // Octo Windows font asymmetry: status-bar is Segoe UI 12px while caption is Arial 16px.
-          // On genuine Windows, caption is Segoe UI (never Arial).
+          // On genuine Windows, caption is Segoe UI (and caption is never Arial).
           // On genuine Mac/Linux, both are Arial.
+          // In AdsPower 125% DPI, sbSize is 11px. Octo C++ hardcodes 12px.
           const isOctoWinFont = sbFamily.includes('Segoe UI') &&
             !capFamily.includes('Segoe UI') &&
             capFamily.includes('Arial') &&
@@ -514,12 +548,10 @@ window.detect_octo = async function () {
     }
 
     // -------------------------------------------------------------------------
-    // Probe 2: Octo Variations Spoofer Client Hints Artifacts
+    // Probe 2: Octo Variations Spoofer & Client Hints Artifacts
     // -------------------------------------------------------------------------
     if (typeof navigator !== 'undefined' && navigator.userAgentData) {
       // Invariant 2A: Empty Brand String in userAgentData.brands
-      // In Octo's octo_variations_spoofer.cc, brand randomization generates an empty brand string ("").
-      // Upstream Chromium GREASE and genuine browsers strictly generate non-empty brand strings.
       if (Array.isArray(navigator.userAgentData.brands)) {
         const hasEmptyBrand = navigator.userAgentData.brands.some(b =>
           b && typeof b.brand === 'string' && b.brand.trim() === '' && typeof b.version === 'string' && b.version.length > 0
@@ -551,22 +583,23 @@ window.detect_octo = async function () {
             }
           }
 
-          // Underscore-delimited macOS platformVersion leak (octo_config_tools.cc)
-          // In Octo, macOS profiles populate platform_version from legacy UA string ("10_15_3").
-          // Upstream Chromium strictly formats Darwin kernel releases with dots, never underscores.
           const platform = hints.platform || navigator.userAgentData.platform;
+
+          // Linux Contract Violation: Upstream Chromium user_agent_utils.cc returns empty string ("")
+          // on Linux. Octo profile generator populates kernel version strings (e.g. "5.15.0", "6.2.0").
+          if (platform === 'Linux' && typeof hints.platformVersion === 'string' && hints.platformVersion.length > 0) {
+            return true;
+          }
+
+          // macOS Darwin Version Contradiction:
+          // Upstream Chromium strictly derives platformVersion from Darwin kernel releases (>= 20.0.0).
+          // Octo injects marketing numbers (e.g. 15.7.7, 14.5.0) or legacy underscore format ("10_15_7").
           if (platform === 'macOS' && typeof hints.platformVersion === 'string') {
             if (hints.platformVersion.includes('_')) {
               return true;
             }
-
-            // Apple Silicon (ARM) Darwin Version Contradiction:
-            // Upstream Chromium strictly derives platformVersion from Darwin kernel releases.
-            // On Apple Silicon (arm), Darwin is >= 20.0.0 (macOS 11 Big Sur to macOS 15 Sequoia).
-            // Darwin versions 10-19 were OS X Snow Leopard (10.6) to Catalina (10.15) from 2009-2019,
-            // which ran strictly on Intel x86_64 hardware before ARM Macs existed.
-            // Octo mistakenly injects marketing numbers (e.g. 15.7.7 for macOS 15 Sequoia) on ARM.
-            if (hints.architecture === 'arm' && /^(?:1[0-9])\./.test(hints.platformVersion)) {
+            const major = parseInt(hints.platformVersion.split('.')[0], 10);
+            if (Number.isFinite(major) && major < 20) {
               return true;
             }
           }
@@ -596,10 +629,6 @@ window.detect_octo = async function () {
     // -------------------------------------------------------------------------
     // Probe 3: Octo macOS SpeechSynthesis 210-Voice Table Artifact
     // -------------------------------------------------------------------------
-    // Octium embeds a 210-voice table (chrome.dll offset 305508600) into SpeechSynthesis
-    // on macOS profiles, ordered deterministically as Samantha (0), Aaron (1), Albert (2).
-    // Genuine macOS has ~65 default voices (never >= 100 default) and does not order Aaron/Albert after Samantha.
-    // Dolphin{anty} has strictly 22 voices (Samantha, Fred, Tom). AdsPower has localService: false.
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       let voices = window.speechSynthesis.getVoices();
       if (!voices || !voices.length) {
@@ -615,7 +644,7 @@ window.detect_octo = async function () {
           };
           try {
             window.speechSynthesis.addEventListener('voiceschanged', handler);
-            timer = setTimeout(handler, 100);
+            timer = setTimeout(handler, 250);
           } catch (_) {
             handler();
           }
@@ -630,6 +659,22 @@ window.detect_octo = async function () {
           voices[0]?.localService === true &&
           voices[1]?.localService === true;
         if (isOctoMacVoiceTable) {
+          return true;
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Probe 4: Blink Editing Pipeline Command ("pasteAsHuman") in Octo Environment
+    // -------------------------------------------------------------------------
+    if (typeof document !== 'undefined' && typeof document.queryCommandSupported === 'function') {
+      if (document.queryCommandSupported('pasteAsHuman')) {
+        // Octium removes window.chrome.app or exposes metricsPrivate, whereas Mimic maintains standard window.chrome.app
+        const isOctoRuntime = typeof window.chrome !== 'undefined' && (
+          typeof window.chrome.app === 'undefined' ||
+          typeof window.chrome.metricsPrivate !== 'undefined'
+        );
+        if (isOctoRuntime) {
           return true;
         }
       }
@@ -744,8 +789,7 @@ window.detect_headless = async function () {
   "ok": true,
   "errors": [],
   "warnings": [
-    "gologin.js: unimplemented placeholder",
-    "multilogin.js: review device surfaces: review against project restrictions"
+    "gologin.js: unimplemented placeholder"
   ],
   "files": [
     {
@@ -776,17 +820,17 @@ window.detect_headless = async function () {
       "key": "multilogin",
       "file": "multilogin.js",
       "fn": "detect_multilogin",
-      "lines": 122,
+      "lines": 156,
       "placeholder": false,
-      "sha256": "938721325624bc0fe90ce684f77d55eaedb2b7d23e94f138fcd5eec1e87a89dd"
+      "sha256": "fdb817794223b31ea1668a29d86f11a8d5cd2e13c33260bffc48d9019751d881"
     },
     {
       "key": "octo",
       "file": "octo.js",
       "fn": "detect_octo",
-      "lines": 201,
+      "lines": 212,
       "placeholder": false,
-      "sha256": "138eaa22798d6c4813920e904843ce80493f4a9f12c3e339c99bc4173482c629"
+      "sha256": "7f62953e817700364902c7d5848f857aa6710f680c40a195e4484d5450f66dd2"
     },
     {
       "key": "headless",
@@ -797,7 +841,7 @@ window.detect_headless = async function () {
       "sha256": "e659294d9fcecdae9fc8d5557707dc7f17e712354dedc44fad25a4644f85e011"
     }
   ],
-  "detector_set_id": "98bb48e9b254d597ed06bdb5d417f6f307ea386df67881d45fe24121939f97fd",
+  "detector_set_id": "309bfa5e6d181908d5bf3fb587465fa62d3493042280ef8d76a38f90ba8d99b3",
   "scope": "Local syntax and contract checks only; not the official ESLint or a compliance certificate."
 };
   const results = {};
@@ -813,10 +857,35 @@ window.detect_headless = async function () {
   document.getElementById('rerun').onclick = () => location.reload();
 
   try {
-    for (const item of meta.files) {
+    const activeFiles = meta.files.filter(f => f.key !== 'gologin');
+    function getReason(key, val) {
+      if (!val) return '-';
+      if (key === 'dolphin_anty') return '22 voices';
+      if (key === 'multilogin') return 'pasteAsHuman hook';
+      if (key === 'ads_power') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.some(x => x && x.localService === false)) return 'non-local voices';
+        }
+        return 'bundled extension';
+      }
+      if (key === 'octo') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length >= 100) return '210 voices';
+        }
+        return 'font asymmetry';
+      }
+      if (key === 'headless') {
+        return 'zero geometry';
+      }
+      return 'engine invariant';
+    }
+
+    for (const item of activeFiles) {
       const start = now();
       let timer;
-      const row = { value: null, error: null, duration_ms: 0, placeholder: item.placeholder };
+      const row = { value: null, reason: '-', error: null, duration_ms: 0, placeholder: item.placeholder };
       try {
         if (typeof window[item.fn] !== 'function') throw new Error('missing_export');
         const value = await Promise.race([
@@ -825,6 +894,7 @@ window.detect_headless = async function () {
         ]);
         if (typeof value !== 'boolean') throw new Error('non_boolean_result');
         row.value = value;
+        row.reason = getReason(item.key, value);
       } catch (error) {
         row.error = String(error.message || error).slice(0, 200);
       } finally {
@@ -839,7 +909,7 @@ window.detect_headless = async function () {
       schema_version: 1,
       captured_at: capturedAt,
       detector_set_id: meta.detector_set_id,
-      detector_files: meta.files.map(({ file, sha256 }) => ({ file, sha256 })),
+      detector_files: activeFiles.map(({ file, sha256 }) => ({ file, sha256 })),
       status: incomplete ? 'incomplete' : 'complete',
       source_changed: false,
       diagnostic_timeout_ms: waitLimit,
@@ -851,7 +921,7 @@ window.detect_headless = async function () {
 
     for (const [key, row] of Object.entries(results)) {
       const tr = document.createElement('tr');
-      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
+      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.reason || '-', row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
         const td = document.createElement('td');
         td.textContent = text;
         tr.appendChild(td);

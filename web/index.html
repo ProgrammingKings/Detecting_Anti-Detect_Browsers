@@ -1,17 +1,46 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Browser research lab</title><link rel="stylesheet" href="/style.css"></head>
-<body><main>
-<p class="eyebrow">LOCAL DEVELOPMENT</p><h1>Browser research lab</h1>
-<p>Six independent probes. Results describe this run only.</p>
-<p class="notice">This is a research harness, not the final evaluator. Starter detectors are unimplemented.</p>
-<section aria-labelledby="fixture-heading"><h2 id="fixture-heading">Test page</h2>
-<p>A small, consistent page for browser-side experiments.</p>
-<label>Sample input <input id="sample-input" placeholder="Type during manual control runs"></label>
-<button type="button" id="sample-button">Interact</button><span id="sample-feedback"></span>
-</section>
-<section><h2>Observation</h2><p id="status" role="status">Loading probes…</p>
-<table><thead><tr><th>Detector</th><th>Result</th><th>Time</th><th>State</th></tr></thead><tbody id="results"></tbody></table>
-<p><button id="download" disabled>Download raw observation</button> <button id="rerun">New page run</button></p>
-<p class="muted">Expected browser and mode are supplied later, outside this page. Refreshing does not create a fresh browser profile.</p>
-</section></main><script src="/runner.js"></script></body></html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Browser research lab</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+    <main>
+        <p class="eyebrow">BROWSER ARCHITECTURE RESEARCH</p>
+        <h1>Browser research lab</h1>
+        <p>Five independent probes. Results describe this run only.</p>
+        <section aria-labelledby="fixture-heading">
+            <h2 id="fixture-heading">Test page</h2>
+            <p>A small, consistent page for browser-side experiments.</p>
+            <label>Sample input <input id="sample-input" placeholder="Type during manual control runs"></label>
+            <button type="button" id="sample-button">Interact</button><span id="sample-feedback"></span>
+        </section>
+        <section>
+            <h2>Observation</h2>
+            <p id="status" role="status">Loading probes…</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Detector</th>
+                        <th>Result</th>
+                        <th>Reason</th>
+                        <th>Time</th>
+                        <th>State</th>
+                    </tr>
+                </thead>
+                <tbody id="results"></tbody>
+            </table>
+            <p><button id="download" disabled>Download raw observation</button> <button id="rerun">New page run</button>
+            </p>
+            <p class="muted">Expected browser and mode are supplied later, outside this page. Refreshing does not create
+                a fresh browser profile.</p>
+        </section>
+    </main>
+    <script src="/runner.js"></script>
+</body>
+
+</html>

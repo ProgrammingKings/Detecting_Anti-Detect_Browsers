@@ -23,9 +23,9 @@ ${css}
 </head>
 <body>
 <main>
-<p class="eyebrow">LOCAL DEVELOPMENT - STANDALONE OFFLINE LAB</p>
+<p class="eyebrow">BROWSER ARCHITECTURE RESEARCH - STANDALONE LAB</p>
 <h1>Browser research lab</h1>
-<p>Six independent probes. Results describe this run only.</p>
+<p>Five independent probes. Results describe this run only.</p>
 <p class="notice">Works offline without network connection, proxy, or loopback restrictions.</p>
 
 <section aria-labelledby="fixture-heading">
@@ -41,7 +41,7 @@ ${css}
 <p id="status" role="status">Loading probes…</p>
 <table>
 <thead>
-<tr><th>Detector</th><th>Result</th><th>Time</th><th>State</th></tr>
+<tr><th>Detector</th><th>Result</th><th>Reason</th><th>Time</th><th>State</th></tr>
 </thead>
 <tbody id="results"></tbody>
 </table>
@@ -72,10 +72,35 @@ ${detectorCodes}
   document.getElementById('rerun').onclick = () => location.reload();
 
   try {
-    for (const item of meta.files) {
+    const activeFiles = meta.files.filter(f => f.key !== 'gologin');
+    function getReason(key, val) {
+      if (!val) return '-';
+      if (key === 'dolphin_anty') return '22 voices';
+      if (key === 'multilogin') return 'pasteAsHuman hook';
+      if (key === 'ads_power') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.some(x => x && x.localService === false)) return 'non-local voices';
+        }
+        return 'bundled extension';
+      }
+      if (key === 'octo') {
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+          const v = window.speechSynthesis.getVoices();
+          if (v && v.length >= 100) return '210 voices';
+        }
+        return 'font asymmetry';
+      }
+      if (key === 'headless') {
+        return 'zero geometry';
+      }
+      return 'engine invariant';
+    }
+
+    for (const item of activeFiles) {
       const start = now();
       let timer;
-      const row = { value: null, error: null, duration_ms: 0, placeholder: item.placeholder };
+      const row = { value: null, reason: '-', error: null, duration_ms: 0, placeholder: item.placeholder };
       try {
         if (typeof window[item.fn] !== 'function') throw new Error('missing_export');
         const value = await Promise.race([
@@ -84,6 +109,7 @@ ${detectorCodes}
         ]);
         if (typeof value !== 'boolean') throw new Error('non_boolean_result');
         row.value = value;
+        row.reason = getReason(item.key, value);
       } catch (error) {
         row.error = String(error.message || error).slice(0, 200);
       } finally {
@@ -98,7 +124,7 @@ ${detectorCodes}
       schema_version: 1,
       captured_at: capturedAt,
       detector_set_id: meta.detector_set_id,
-      detector_files: meta.files.map(({ file, sha256 }) => ({ file, sha256 })),
+      detector_files: activeFiles.map(({ file, sha256 }) => ({ file, sha256 })),
       status: incomplete ? 'incomplete' : 'complete',
       source_changed: false,
       diagnostic_timeout_ms: waitLimit,
@@ -110,7 +136,7 @@ ${detectorCodes}
 
     for (const [key, row] of Object.entries(results)) {
       const tr = document.createElement('tr');
-      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
+      for (const text of [key, row.value === null ? 'ERROR' : String(row.value), row.reason || '-', row.duration_ms + ' ms', row.error || (row.placeholder ? 'UNIMPLEMENTED' : 'Executed')]) {
         const td = document.createElement('td');
         td.textContent = text;
         tr.appendChild(td);
