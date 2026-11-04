@@ -10,13 +10,14 @@ while (pos < 300 * 1024 * 1024) {
   const bytesRead = fs.readSync(fd, buf, 0, buf.length, pos);
   if (bytesRead === 0) break;
   const str = buf.toString('latin1', 0, bytesRead);
-  
+
   let idx = 0;
   while ((idx = str.indexOf('mimic-canvas', idx)) !== -1) {
     const start = Math.max(0, idx - 100);
     const end = Math.min(str.length, idx + 150);
     const slice = str.slice(start, end).replace(/[\x00-\x1F\x7F-\x9F]/g, ' ');
     results.add(slice.trim());
+
     idx += 12;
     if (results.size > 10) break;
   }

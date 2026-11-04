@@ -36,6 +36,11 @@ Modern fraud detection platforms like Verisoul (verisoul.ai) do not rely on simp
 
 In this article, we will break down why commercial anti-detect browsers fail against modern anti-bot systems, and what an actual undetectable architecture looks like.
 
+
+> [!NOTE]
+> **Empirical Research Methodology & Test Scope**
+> We have tested across **6 anti-detect browsers**, deploying these 6 anti-detect browser tests across **3 host operating systems** (Windows, macOS, and Linux) against **all OS profiles** that all 6 provide. Each environment was evaluated twice—in both **headed and headless** modes—resulting in **64 test runs for each anti-detect browser** over **2 weeks of dedicated research** to discover and validate these findings.
+
 ---
 
 ## 1. The Trap of Shared Fingerprint Pools

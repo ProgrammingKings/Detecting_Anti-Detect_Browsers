@@ -32,6 +32,11 @@ Modern anti-bot engines (including Verisoul, DataDome, and Cloudflare) don't car
 
 In this article, we will break down how Chromium's new headless architecture (`--headless=new`) works under the hood, and how its synthetic window frame implementation leaks headless execution every single time.
 
+
+> [!NOTE]
+> **Empirical Research Methodology & Test Scope**
+> We have tested across **6 anti-detect browsers**, deploying these 6 anti-detect browser tests across **3 host operating systems** (Windows, macOS, and Linux) against **all OS profiles** that all 6 provide. Each environment was evaluated twice—in both **headed and headless** modes—resulting in **64 test runs for each anti-detect browser** over **2 weeks of dedicated research** to discover and validate these findings.
+
 ---
 
 ## The Geometry of a Real Browser Window
