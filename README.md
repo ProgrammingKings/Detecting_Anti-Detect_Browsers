@@ -1,62 +1,98 @@
-# Anti-detect browser research starter kit
+# Detecting Anti-Detect Browsers
 
-Start here. This is an original local development scaffold, not a finished detector or a copy of the final evaluation service. All six detector files intentionally return false and are marked **UNIMPLEMENTED**. Passing setup checks says nothing about detection accuracy.
+Anti-detect browsers are commercial tools built to make automated or multi-account traffic look like ordinary, unrelated human visitors. Unlike normal privacy tools, they modify low-level browser internals so a single machine can mimic different devices and operating systems. Fraud, ad-integrity, and account-security teams run into them daily.
 
-The first assessment focuses on **Octo and independent headless detection on Windows and Linux**. The other four products have reserved templates. Broader coverage is agreed separately. No browser licence, private evaluation access, or working detection signature is included.
+This project contains lightweight JavaScript checks that run in a normal webpage and identify whether a visitor is using a commercial anti-detect browser (**Octo Browser**, **Dolphin{anty}**, **AdsPower**, **Multilogin**) or running in **headless** (windowless, automated) mode. They do not fingerprint users or read personal device IDs, and they do not rely on User-Agent strings that are trivial to spoof.
 
-## 1. Run the local lab
+## Detection Scope & Architecture
 
-Install Node.js 22 or newer. Unzip this folder, open a terminal inside it, then run:
+Each detector is a standalone JavaScript file under 500 lines that exposes a single `window.detect_<name>` function returning `true` or `false` (or a Promise resolving to a boolean). All probes run with ordinary webpage permissions, make no external network calls, and store nothing on the device.
 
-```sh
-node --version
-npm run check
-npm test
-npm start
-```
+Instead of guessing from generic API tampering, each module checks for specific engine-level behaviors left behind by the browser's own patches:
 
-No npm install is needed for these commands. Open http://127.0.0.1:8765/ in the browser you are investigating. The page runs all six probes and displays their outputs, errors and execution times. The starting result should be **Incomplete / UNIMPLEMENTED**, not success.
+| Module | Target | Primary Engine Signals | Size | Status |
+|---|---|---|---|---|
+| [`detectors/octo.js`](detectors/octo.js) | Octo Browser | Windows `FontCache` system font split (`css_windows_system_font`), Client Hints contract mismatches (`octo_variations_spoofer.cc`, `octo_config_tools.cc`), macOS 210-voice `SpeechSynthesis` table, `pasteAsHuman` Blink hook disambiguation | 212 lines | Implemented |
+| [`detectors/dolphin_anty.js`](detectors/dolphin_anty.js) | Dolphin{anty} | Zubre `BuildVoiceList` 22-voice signature (`components/zubre/overrides/voices.cc`), fixed OS voice ordering, `\u00a0` Google Cloud TTS strings, bounded async `voiceschanged` check for `--headless=new`, `chrome.app` disambiguation | 117 lines | Implemented |
+| [`detectors/ads_power.js`](detectors/ads_power.js) | AdsPower | FlowerBrowser Gecko/SpiderMonkey vs. Chromium/Blink dual-engine contradictions and PDF plugin shims; SunBrowser `localService: false` Microsoft SAPI/OneCore voices on Windows | 128 lines | Implemented |
+| [`detectors/multilogin.js`](detectors/multilogin.js) | Multilogin | Stealthfox Gecko PDF plugin shims and impossible `Windows NT 11.0` `oscpu` kernel string; Mimic Blink `pasteAsHuman` command (`clipboard_commands.cc`) and `--ch-add-brand-google-chrome` `fullVersionList` mismatch | 146 lines | Implemented |
+| [`detectors/headless.js`](detectors/headless.js) | Headless Mode | UA-free checks using fullscreen-guarded window frame geometry (`HeadlessModeBrowserWindow` insets, `800x600` virtual bounds) and permission subsystem mismatches | 95 lines | Implemented |
+| [`detectors/gologin.js`](detectors/gologin.js) | GoLogin | Reserved template (`STARTER_PLACEHOLDER`) | 5 lines | Unimplemented |
 
-Edit `detectors/octo.js` and `detectors/headless.js`. Replace the placeholder implementation and remove its `STARTER_PLACEHOLDER` marker only when real research code exists. Reload the page after saving. A fresh page is not a fresh profile: launch separate profiles for independent comparisons.
+### Engineering Discipline
 
-## 2. Record manual controls
+- **Separate product and mode checks**: Headed Octo returns `octo: true, headless: false`. A normal headed browser returns `false` across all six checks.
+- **Clean teardown**: Any temporary DOM nodes or listeners are removed in `finally` blocks, and async checks use short timeouts so unresolved environments never hang the page.
+- **Automated contract checks**: `tools/validate.mjs` verifies export names, line limits, syntax, and placeholders. `tests/core.test.mjs` ensures human false positives, missed headless runs, vendor collisions, and incomplete outputs cannot pass as clean results.
 
-Run the page in an ordinary, manually operated browser. Download the raw JSON using the page button. Add the known environment **afterwards, in the terminal**:
+## Recorded Assessment Results
 
-```sh
-node tools/annotate.mjs --input observation-EXAMPLE.json --out results/revision-a/chrome-manual.json --product none --mode headed --interaction manual --os Windows --version YOUR_BROWSER_VERSION --profile clean-01 --split holdout
-```
+These numbers come from running `tools/report.mjs` on the annotated test runs in `results/`. They describe the recorded test matrices only and are not a guarantee across every browser version or environment.
 
-Replace the example filename and version. For a manual Octo run, use `--product octo`. Expected labels never belong in the page URL, DOM, storage or detector code.
+| Dataset | Scope | Valid / Attempted | Exact Matches | Collisions | Human FP | Headless Misses | Probe Mean / p95 | What This Means |
+|---|---|---|---|---|---|---|---|---|
+| [`results/rev-a`](results/rev-a) ([`octo-report-a.json`](results/octo-report-a.json)) | `octo` | 29 / 29 | 29 | 0 | 0 / 1 | 0 / 15 | `1.31 ms` / `2.60 ms` | Caught all 19 Octo runs and all 15 headless runs without flagging the normal Chrome user. |
+| [`results/rev-dolphin`](results/rev-dolphin) | `dolphin_anty` | 30 / 30 | 30 | 0 | 0 / 3 | 0 / 12 | `8.22 ms` / `47.00 ms` | Caught all 18 Dolphin{anty} runs and all 12 headless runs with zero false alarms on normal browsers. |
+| [`results/rev-adspower`](results/rev-adspower) | `ads_power` | 16 / 16 | 16 | 0 | 0 / 3 | 0 / 3 | `13.84 ms` / `31.70 ms` | Caught all 4 AdsPower runs and all 3 headless runs with zero false alarms on normal browsers. |
 
-## 3. Optional automated collection
+> **Note**: [`results/rev-b`](results/rev-b) is an earlier Linux baseline (`7 / 10` exact matches, `3 / 6` headless misses) that was used to diagnose and fix Linux Ozone window geometry checks.
 
-See `docs/AUTOMATION.md` and `docs/OCTO_SETUP.md`. Automation requires a separate Playwright installation and browser binaries. It is optional for manual use. Puppeteer, Selenium, privacy-extension profiles and stealth tools are not preconfigured by this kit; the developer adds and records those cases as agreed.
+## Quick Start
 
-## 4. Review measurements
-
-Keep annotated JSON from one unchanged detector revision in its own directory. For the Octo assessment:
-
-```sh
-node tools/report.mjs --dir results/revision-a --scope octo --out results/octo-report-a.json
-```
-
-This measures Octo plus headless only; the report lists four products as unmeasured. Omit `--scope octo` for all five products after implementing them. Incomplete or malformed observations remain visible and cannot count as clean passes. No official aggregate score is calculated.
-
-## 5. Hand over the code
+Requires **Node.js 22+**. No `npm install` is needed for validation, unit tests, or the local lab server.
 
 ```sh
-npm run bundle:assessment
+npm run check   # Validate detector structure and contracts
+npm test        # Run 11 core harness and contract tests (tests/core.test.mjs)
+npm start       # Start the local lab at http://127.0.0.1:8765/
 ```
 
-This exports six detector files plus a separate manifest into a new `dist/assessment-*` folder. Four unimplemented templates are acceptable for an assessment if clearly disclosed. The release-oriented `npm run bundle` refuses remaining placeholders. Neither command proves quality or final acceptance: the project owner must run the final validator, lint configuration and independent evaluation.
+If you cannot run a local server, open [`offline_lab.html`](offline_lab.html) directly in the browser you want to test (rebuilt from `detectors/` with `node tools/build_offline_lab.mjs`).
 
-Read `SPECIFICATION.md`, `docs/ASSESSMENT.md`, and `docs/VALIDATION.md` before research starts. Templates for the test matrix, signal notes and daily updates are under `templates/`.
+### Annotating & Reporting Runs
 
-## What the client provides
+1. Open the lab in the target browser and download the raw JSON output.
+2. Label the ground-truth environment offline in your terminal:
 
-The agreed specification, a dedicated licensed Octo account with API access, repository access and a route to independent evaluation feedback. The developer confirms workstation access and prepares the browser profiles. API secrets stay in the desktop client or local environment, never in detector files or commits.
+```sh
+node tools/annotate.mjs \
+  --input observation.json \
+  --out results/revision-x/chrome-manual.json \
+  --product none --mode headed --interaction manual \
+  --os Windows --version 131.0.0.0 --profile clean-01 --split holdout
+```
 
-## Optional Docker service
+3. Generate a scoped report for that detector revision:
 
-`docker compose up --build` starts the same local page at port 8765, bound to loopback. Docker runs the page service; it does not install or run Octo. To stop it, run `docker compose down`. This image is a development service, not a submission image.
+```sh
+node tools/report.mjs --dir results/revision-x --scope octo --out results/report-x.json
+```
+
+### Bundling & Docker
+
+- `npm run bundle:assessment` exports the six detector files and a SHA-256 manifest into `dist/assessment-*` (allows disclosed placeholders).
+- `npm run bundle` runs `--release` validation and rejects any remaining `STARTER_PLACEHOLDER`.
+- `docker compose up --build` starts the local lab service on port `8765`.
+
+## Research Write-Ups
+
+Full reverse-engineering notes and architecture write-ups are published on the [ProgrammingKings Blog](https://programmingkings.com/blog):
+
+- [Reverse Engineering Dolphin{anty}: How Blink C++ Voice Hooks Expose Commercial Anti-Detect Browsers](https://programmingkings.com/blog/reverse-engineering-dolphin-anty-speech-synthesis-detection)
+- [Detecting AdsPower: Dual-Engine Spoofing Contradictions and Extension Leaks](https://programmingkings.com/blog/detecting-adspower-dual-engine-contradictions-extension-leaks)
+- [Catching Octo Browser: FontCache Asymmetries and Client Hints Protocol Violations](https://programmingkings.com/blog/catching-octo-browser-fontcache-asymmetries-client-hints)
+- [Beyond User-Agents: Detecting Headless Chrome Through Window Geometry Physics](https://programmingkings.com/blog/detecting-headless-chrome-window-geometry-physics)
+- [The Anti-Detect Illusion: Why Commercial Browsers Fail Against Verisoul and Modern Anti-Bot Systems](https://programmingkings.com/blog/why-commercial-anti-detect-browsers-fail-verisoul)
+- [Reverse Engineering Multilogin: How 'Paste as Human' and Blink C++ Commits Leak Mimic and Stealthfox](https://programmingkings.com/blog/reverse-engineering-multilogin-mimic-stealthfox-detection)
+- [Why Commercial Anti-Detect Browsers Keep Getting Banned (And Why You Need a Custom Engine)](https://programmingkings.com/blog/why-commercial-anti-detect-browsers-fail-custom-engine)
+- [How Cloudflare Turnstile and DataDome Detect Anti-Detect Browsers](https://programmingkings.com/blog/how-cloudflare-turnstile-and-datadome-detect-antidetect-browsers)
+- [Compiling Chromium With Faster Build Settings (Devlog)](https://programmingkings.com/blog/compiling-chromium-with-faster-build-settings-devlog)
+
+## Repository Layout
+
+- [`detectors/`](detectors): Standalone browser detection modules
+- [`web/`](web): Local lab UI and probe runner
+- [`tools/`](tools): Lab server (`server.mjs`, `server.py`), validator (`validate.mjs`), annotator (`annotate.mjs`), reporter (`report.mjs`), bundler (`bundle.mjs`), and diagnostic scripts
+- [`tests/`](tests): Core contract tests (`core.test.mjs`) and browser smoke tests (`browser.test.mjs`)
+- [`results/`](results): Annotated observation datasets and scoped reports
+- [`docs/`](docs): Assessment, automation, validation, and setup docs ([`SPECIFICATION.md`](SPECIFICATION.md))
